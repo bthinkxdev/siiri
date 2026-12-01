@@ -329,3 +329,75 @@ class ImportProductsFromSheetTests(TestCase):
         out = self._run(rows, [])
         self.assertEqual(Product.objects.filter(sku="33333333").count(), 1)
         self.assertIn("SKIP", out)
+
+
+class LinkProductImagesTests(TestCase):
+    """link_product_images: attach files already in MEDIA_ROOT to products without an image."""
+
+    def setUp(self) -> None:
+        import tempfile
+        from pathlib import Path
+
+        from django.test import override_settings
+
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.media = Path(tmp.name)
+        override = override_settings(MEDIA_ROOT=tmp.name)
+        override.enable()
+        self.addCleanup(override.disable)
+        (self.media / "products" / "images").mkdir(parents=True)
+
+    def _product(self, sku):
+        return Product.objects.create(
+            name=f"Saree {sku}", slug=f"saree-{sku}", sku=sku, base_price=90, mrp=100, purchase_price=0
+        )
+
+    def _run(self, rows, **options):
+        from io import StringIO
+
+        from django.core.management import call_command
+        from openpyxl import Workbook
+
+        wb = Workbook()
+        wb.active.title = "Products"
+        wb.active.append(["SKU *", "Image"])
+        for row in rows:
+            wb.active.append(row)
+        wb.save(self.media / "sheet.xlsx")
+        out = StringIO()
+        call_command("link_product_images", sheet=str(self.media / "sheet.xlsx"), stdout=out, **options)
+        return out.getvalue()
+
+    def _file(self, name):
+        (self.media / "products" / "images" / name).write_bytes(b"\xff\xd8\xff")
+        return f"products/images/{name}"
+
+    def test_links_only_products_without_an_image_and_is_rerunnable(self) -> None:
+        new, has_image = self._product("11111111"), self._product("22222222")
+        ProductImage.objects.create(product=has_image, image="products/images/old.jpg", is_primary=True)
+        rows = [[11111111.0, self._file("11111111.jpg")], ["22222222", self._file("22222222.jpg")], ["33333333", None]]
+
+        self._run(rows, dry_run=True)
+        self.assertEqual(new.images.count(), 0)
+
+        self._run(rows)
+        self._run(rows)
+        image = new.images.get()
+        self.assertEqual(image.image.name, "products/images/11111111.jpg")  # linked in place, not copied
+        self.assertTrue(image.is_primary)
+        self.assertEqual(has_image.images.get().image.name, "products/images/old.jpg")
+
+    def test_reports_missing_product_and_file_but_links_the_rest(self) -> None:
+        from django.core.management.base import CommandError
+
+        good, no_file = self._product("11111111"), self._product("22222222")
+        rows = [
+            ["22222222", "products/images/absent.jpg"],
+            ["99999999", self._file("99999999.jpg")],
+            ["11111111", self._file("11111111.jpg")],
+        ]
+        with self.assertRaisesMessage(CommandError, "2 row(s) could not be linked"):
+            self._run(rows)
+        self.assertEqual(good.images.count(), 1)
+        self.assertEqual(no_file.images.count(), 0)
