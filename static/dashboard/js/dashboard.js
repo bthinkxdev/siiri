@@ -254,12 +254,28 @@
           //image preview logic
           var row = inp.closest("tr");
           var prev = row ? row.querySelector("[data-img-preview]") : null;
+          var isHeic = /\.hei[cf]$/i.test(inp.files[0].name) || /^image\/hei[cf]/i.test(inp.files[0].type);
           if (prev) {
             if (prev.src && prev.src.startsWith("blob:")) {
               URL.revokeObjectURL(prev.src);
             }
-            prev.src = fileUrl;
-            prev.classList.remove("d-none");
+            if (isHeic) {
+              // Browsers cannot draw HEIC; the server converts it to JPG on save.
+              prev.removeAttribute("src");
+              prev.classList.add("d-none");
+            } else {
+              prev.src = fileUrl;
+              prev.classList.remove("d-none");
+            }
+          }
+          var heicNote = inp.parentNode.querySelector("[data-heic-note]");
+          if (heicNote) heicNote.remove();
+          if (isHeic) {
+            heicNote = document.createElement("div");
+            heicNote.className = "form-text text-success";
+            heicNote.setAttribute("data-heic-note", "");
+            heicNote.textContent = "HEIC photo: it will be converted to JPG when you save (no preview).";
+            inp.parentNode.appendChild(heicNote);
           }
 
           //document view button update logic

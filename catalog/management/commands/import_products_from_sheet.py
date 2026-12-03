@@ -10,7 +10,6 @@ Existing SKUs are never touched, so the command is safe to re-run.
 
 from __future__ import annotations
 
-import io
 import re
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
@@ -32,11 +31,10 @@ from catalog.models import (
     ProductImage,
     Style,
 )
+from core.image_utils import to_jpeg_bytes
 
 TEMPLATE_SAMPLE_SKU = "SIIRI-SAREE-001"
 IMAGE_EXTENSIONS = {".heic", ".heif", ".jpg", ".jpeg", ".png", ".webp"}
-MAX_IMAGE_EDGE = 2000
-JPEG_QUALITY = 90
 
 _FILENAME_SKU = re.compile(r"^(\d{8})(?:-(\d+))?(?=[\s-])")
 _SKU = re.compile(r"^(\d{8})(?:-(\d+))?$")
@@ -125,7 +123,6 @@ class Command(BaseCommand):
         for row in rows:
             name_counts[row.name.lower()] = name_counts.get(row.name.lower(), 0) + 1
 
-        self._heif_ready = False
         self._jpeg_cache: dict[Path, bytes] = {}
         used_files: set[Path] = set()
         stats = {"created": 0, "skipped": 0, "own": 0, "parent": 0, "none": 0}
@@ -301,23 +298,6 @@ class Command(BaseCommand):
         return slug
 
     def _to_jpeg(self, path: Path) -> bytes:
-        if path in self._jpeg_cache:
-            return self._jpeg_cache[path]
-        from PIL import Image, ImageOps
-
-        if path.suffix.lower() in {".heic", ".heif"} and not self._heif_ready:
-            try:
-                from pillow_heif import register_heif_opener
-            except ImportError as exc:
-                raise CommandError("pillow-heif is required for HEIC images: pip install -r requirements.txt") from exc
-            register_heif_opener()
-            self._heif_ready = True
-        with Image.open(path) as img:
-            # Shrink before transposing/converting so those copies are small: the
-            # full-size decode is the memory peak, which matters on small servers.
-            img.thumbnail((MAX_IMAGE_EDGE, MAX_IMAGE_EDGE))
-            img = ImageOps.exif_transpose(img).convert("RGB")
-            buf = io.BytesIO()
-            img.save(buf, "JPEG", quality=JPEG_QUALITY, optimize=True)
-        self._jpeg_cache[path] = buf.getvalue()
+        if path not in self._jpeg_cache:
+            self._jpeg_cache[path] = to_jpeg_bytes(path)
         return self._jpeg_cache[path]

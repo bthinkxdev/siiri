@@ -172,6 +172,13 @@ STATICFILES_DIRS = [BASE_DIR / "static"]
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
+# HEIC photos (iPhone) are converted to JPEG on upload, so every ImageField accepts them.
+FILE_UPLOAD_HANDLERS = [
+    "core.upload_handlers.HeicToJpegUploadHandler",
+    "django.core.files.uploadhandler.MemoryFileUploadHandler",
+    "django.core.files.uploadhandler.TemporaryFileUploadHandler",
+]
+
 USE_S3 = env.bool("USE_S3", default=False)
 
 if USE_S3:

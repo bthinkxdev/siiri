@@ -36,19 +36,26 @@
     </div>
   </div>
 
-  <input type="file" name="{{ field.html_name }}" id="{{ field.id_for_label }}" class="d-none" accept="image/*" onchange="
-    if(this.files && this.files[0]) {
-      document.getElementById('{{ slug }}-filename').innerText = this.files[0].name;
+  <input type="file" name="{{ field.html_name }}" id="{{ field.id_for_label }}" class="d-none" accept="image/*,.heic,.heif" onchange="
+    var f = this.files && this.files[0];
+    if(f) {
+      var delBtn = document.getElementById('{{ slug }}-delete-btn');
+      if(delBtn) delBtn.style.display = 'none';
+      var clearCb = document.getElementById('{{ slug }}-clear_id');
+      if(clearCb) clearCb.checked = false;
+      if(/\.hei[cf]$/i.test(f.name) || /^image\/hei[cf]/i.test(f.type)) {
+        /* Browsers cannot draw HEIC; the server converts it to JPG on save. */
+        document.getElementById('{{ slug }}-preview-container').style.display = 'none';
+        document.getElementById('{{ slug }}-filename').innerText = f.name + ' (HEIC: converted to JPG on save)';
+        return;
+      }
+      document.getElementById('{{ slug }}-filename').innerText = f.name;
       var reader = new FileReader();
       reader.onload = function(e) {
         document.getElementById('{{ slug }}-preview-img').src = e.target.result;
         document.getElementById('{{ slug }}-preview-container').style.display = 'block';
-        var delBtn = document.getElementById('{{ slug }}-delete-btn');
-        if(delBtn) delBtn.style.display = 'none';
-        var clearCb = document.getElementById('{{ slug }}-clear_id');
-        if(clearCb) clearCb.checked = false;
       }
-      reader.readAsDataURL(this.files[0]);
+      reader.readAsDataURL(f);
     }
   ">
 </div>

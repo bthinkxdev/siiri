@@ -553,6 +553,29 @@ class ProductImagesKeptAfterFailedSaveTests(TestCase):
         self.assertTrue(image.is_primary)
         self.assertFalse(default_storage.exists(stashed))              # temp copy cleaned up
 
+    def test_heic_upload_is_stored_as_a_jpeg(self) -> None:
+        import io
+
+        from catalog.models import ProductImage
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from PIL import Image
+
+        from core.image_utils import register_heif
+
+        register_heif()
+        buf = io.BytesIO()
+        Image.new("RGB", (40, 50), (30, 30, 200)).save(buf, format="HEIF")
+        heic = SimpleUploadedFile("IMG_1234.HEIC", buf.getvalue(), content_type="image/heic")
+
+        response = self.client.post(self.url, self._data(**{
+            "base_price": "100", "mrp": "120", "purchase_price": "60", "images-0-image": heic,
+        }))
+        self.assertRedirects(response, reverse("dashboard:product-list"))
+        image = ProductImage.objects.get(product__sku="SKU-KEEP-1")
+        self.assertTrue(image.image.name.endswith(".jpg"))
+        with image.image.open("rb") as fh:
+            self.assertEqual(fh.read(3), b"\xff\xd8\xff")
+
     def test_tampered_reference_is_ignored(self) -> None:
         response = self.client.post(self.url, self._data(**{
             "base_price": "100", "mrp": "120", "purchase_price": "60",

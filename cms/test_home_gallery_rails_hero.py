@@ -144,9 +144,9 @@ class ProductRailSectionTests(TestCase):
         _make_product("one")
         body = self.client.get("/").content.decode()
         self.assertIn("Featured", body)
-        # markup the rail JS depends on
-        for hook in ("data-rail-track", 'data-rail-scroll="prev"', 'data-rail-scroll="next"', "jm-featured__rail"):
-            self.assertIn(hook, body)
+        # products wrap in a grid (2 per row on mobile, 4 on laptop), not a scrolling carousel
+        self.assertIn("jm-rail-grid", body)
+        self.assertNotIn("data-rail-track", body)
 
     def test_view_all_plp_falls_back_when_none_flagged(self) -> None:
         _make_product("one")
