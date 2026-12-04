@@ -810,6 +810,42 @@ Project templates live in `templates/`; app-local templates live under `<app>/te
 | `static/img/product-placeholder.svg` | Fallback product image. |
 | `static/dashboard/...` | Admin dashboard assets (see admin dashboard doc). |
 
+### 19.1 Storefront theme (colours)
+
+Current theme: **Peony magenta `#C2185B` + Butter cream `#F5E6A3`**.
+
+**Single source of truth:** the first `:root { … }` block of `static/css/main.css`.
+Every storefront colour is a `--jm-*` token there; legacy `--floward-*` aliases and the
+Bootstrap `--bs-*` variables (second `:root`, "SIRI COUTURE theme" layer) are derived from it.
+
+| Token | Role |
+|-------|------|
+| `--jm-accent` / `--jm-accent-rgb` | Primary: buttons, links, badges, focus rings. Use `rgba(var(--jm-accent-rgb), a)` for translucent tints. |
+| `--jm-accent-dark` | Hover / pressed / small link text. |
+| `--jm-accent-deep` | Footer and other deepest surfaces. |
+| `--jm-accent-soft`, `--jm-surface`, `--jm-cream` | Tinted surfaces, blush panels, page background. |
+| `--jm-butter`, `--jm-butter-soft`, `--jm-butter-deep` | Secondary: chips, badges, footer type (`butter`/`butter-soft`); stars and hairlines (`butter-deep`). |
+| `--jm-ink`, `--jm-slate`, `--jm-muted` | Text (≥ 4.5:1 on white/cream). |
+| `--jm-rose*`, `--jm-hot-pink`, `--jm-magenta-bloom`, `--jm-crimson` | Photo-sampled palette (soft rose wash, bright pink, deep crimson) used by the gradients below. |
+| `--jm-grad-peony` / `-hover` / `-bar` / `-deep` | Hot pink → peony → deep gradients for solid surfaces: buttons, announcement bar, footer. Lightest stop keeps white text ≥ 4.7:1. |
+| `--jm-grad-blush`, `--jm-grad-rose-butter`, `--jm-grad-butter`, `--jm-grad-bloom` | Soft washes: sections, spotlight, chips, page ambient glow. |
+| `--jm-danger*`, `--jm-success`, `--jm-warning*` | Semantic states. Danger is deliberately a true red, distinct from the magenta primary. |
+
+**To retheme:** change the values in that `:root` block (keep `--jm-accent-rgb` equal to the
+RGB of `--jm-accent`), update `<meta name="theme-color">` in `templates/base.html`, the Razorpay
+`theme.color` in `templates/checkout/razorpay_pay.html`, and the two print-invoice download-button
+colours in `templates/shared/order*_invoice.html`; then bump the `?v=` on `main.css` in
+`templates/base.html` and run `collectstatic` on deploy.
+
+**Gradients** are applied in the "Gradient layer" at the end of `main.css` using `background-image` only (flat colours stay as fallback). Any new surface that puts white text on a gradient must keep every stop ≥ 4.5:1.
+
+**Rules:** never hard-code a brand colour in a template or in CSS outside `:root`; butter cream is a
+surface colour only (1.26:1 on white — never use it as text on white); keep white-on-accent and
+accent-on-white pairs ≥ 4.5:1.
+
+> `SiteSettings.primary_color` / `secondary_color` (dashboard → Site settings) are **not** read by the
+> storefront; changing them has no visual effect. The theme lives in CSS only.
+
 Serving strategy is **no-build**: CDN for Bootstrap/HTMX/icons, committed CSS/JS for the rest; production uses `collectstatic` + optional S3/CDN.
 
 ---

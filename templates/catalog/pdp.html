@@ -97,7 +97,7 @@
               <input type="radio" class="btn-check variant-radio" name="variant_option" id="variant_{{ v.pk }}"
                 value="{{ v.pk }}" autocomplete="off" {% if v.pk == selected_variant_id or not selected_variant_id and forloop.parentloop.first and forloop.first %}checked{% endif %}>
               <label class="btn btn-outline-dark rounded-pill px-4 position-relative overflow-hidden"
-                for="variant_{{ v.pk }}" {% if v.stock_quantity <= 0 %}style="color: #adb5bd; border-color: #dee2e6;" {% endif %}>
+                for="variant_{{ v.pk }}" {% if v.stock_quantity <= 0 %}style="color: var(--jm-muted); border-color: var(--jm-border);" {% endif %}>
                 {{ v.name }}
                 {% if v.stock_quantity <= 0 %} <span
                   style="position: absolute; width: 150%; height: 1px; background: currentColor; top: 50%; left: -25%; transform: rotate(-20deg); opacity: 0.5;">
@@ -382,7 +382,7 @@
           <style>
             .size-chart-content {
               font-size: 0.95rem;
-              color: #334155;
+              color: var(--jm-slate);
             }
             .size-chart-content table {
               width: 100%;
@@ -392,27 +392,27 @@
               background-color: #fff;
               border-radius: 12px;
               overflow: hidden;
-              box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
-              border: 1px solid #e2e8f0;
+              box-shadow: 0 4px 6px -1px rgba(var(--jm-accent-rgb), 0.08), 0 2px 4px -2px rgba(var(--jm-accent-rgb), 0.06);
+              border: 1px solid var(--jm-border);
             }
             .size-chart-content table th,
             .size-chart-content table td {
               padding: 14px 16px;
               text-align: center;
-              border-bottom: 1px solid #f1f5f9;
+              border-bottom: 1px solid var(--jm-border-light);
             }
             .size-chart-content table td:not(:last-child),
             .size-chart-content table th:not(:last-child) {
-              border-right: 1px solid #f1f5f9;
+              border-right: 1px solid var(--jm-border-light);
             }
             .size-chart-content table th,
             .size-chart-content table tr:first-child td {
-              background-color: #f8fafc;
+              background-color: var(--jm-butter-soft);
               font-weight: 600;
               text-transform: uppercase;
               font-size: 0.75rem;
               letter-spacing: 0.05em;
-              color: #475569;
+              color: var(--jm-accent-dark);
             }
             .size-chart-content table tr:last-child td {
               border-bottom: none;
@@ -421,7 +421,7 @@
               transition: background-color 0.15s ease;
             }
             .size-chart-content table tbody tr:hover {
-              background-color: #f8fafc;
+              background-color: var(--jm-surface);
             }
           </style>
 

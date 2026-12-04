@@ -101,7 +101,7 @@
     left: -50px;
     width: 150px;
     height: 150px;
-    background: radial-gradient(circle, rgba(212, 165, 116, 0.2) 0%, rgba(212, 165, 116, 0) 70%);
+    background: radial-gradient(circle, rgba(245, 230, 163, 0.55) 0%, rgba(245, 230, 163, 0) 70%);
     border-radius: 50%;
     z-index: 0;
     pointer-events: none;
@@ -112,7 +112,7 @@
     right: -40px;
     width: 180px;
     height: 180px;
-    background: radial-gradient(circle, rgba(30, 41, 59, 0.05) 0%, rgba(30, 41, 59, 0) 70%);
+    background: radial-gradient(circle, rgba(var(--jm-accent-rgb), 0.07) 0%, rgba(var(--jm-accent-rgb), 0) 70%);
     border-radius: 50%;
     z-index: 0;
     pointer-events: none;
@@ -129,7 +129,7 @@
     width: 72px;
     height: 72px;
     border-radius: 20px;
-    background: rgba(3, 105, 161, 0.12);
+    background: rgba(var(--jm-accent-rgb), 0.12);
     color: var(--jm-accent);
     animation: floatIcon 3.5s ease-in-out infinite;
   }
@@ -143,9 +143,9 @@
   }
 
   .alert-danger-custom {
-    background-color: #FEF2F2;
-    border: 1px solid #FCA5A5;
-    color: #991B1B;
+    background-color: var(--jm-danger-bg);
+    border: 1px solid var(--jm-danger-border);
+    color: var(--jm-danger);
     border-radius: 12px;
   }
   .otp-digit-field {
@@ -154,23 +154,23 @@
     font-size: 1.8rem !important;
     font-weight: 700 !important;
     text-align: center;
-    color: #1E293B;
-    border: 2px solid #E2E8F0 !important;
+    color: var(--jm-ink);
+    border: 2px solid var(--jm-border) !important;
     border-radius: 16px !important;
-    background-color: #F8FAFC !important;
+    background-color: var(--jm-cream) !important;
     transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
     padding: 0 !important;
   }
   .otp-digit-field:focus {
-    color: #1E293B;
+    color: var(--jm-ink);
     border-color: var(--jm-accent) !important;
-    background-color: #FFFFFF !important;
-    box-shadow: 0 0 0 4px rgba(3, 105, 161, 0.15) !important;
+    background-color: var(--jm-white) !important;
+    box-shadow: 0 0 0 4px rgba(var(--jm-accent-rgb), 0.15) !important;
     transform: translateY(-3px);
     outline: none;
   }
   .otp-digit-field.filled {
-    border-color: rgba(3, 105, 161, 0.45) !important;
+    border-color: rgba(var(--jm-accent-rgb), 0.45) !important;
     background-color: var(--jm-accent-soft) !important;
   }
   .btn-floward-premium {
@@ -181,12 +181,12 @@
     font-weight: 600;
     letter-spacing: 0.025em;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 8px 20px -6px rgba(3, 105, 161, 0.35);
+    box-shadow: 0 8px 20px -6px rgba(var(--jm-accent-rgb), 0.35);
   }
   .btn-floward-premium:hover {
     background: var(--jm-accent-dark);
     color: #FFFFFF;
-    box-shadow: 0 10px 24px -4px rgba(3, 105, 161, 0.4);
+    box-shadow: 0 10px 24px -4px rgba(var(--jm-accent-rgb), 0.4);
     transform: translateY(-2px);
   }
   .btn-floward-premium:hover .arrow-icon {
@@ -207,10 +207,10 @@
     background-color: var(--jm-accent-soft);
   }
   .text-slate-800 {
-    color: #1E293B;
+    color: var(--jm-ink);
   }
   .text-slate-900 {
-    color: #0F172A;
+    color: var(--jm-ink);
   }
   .text-floward-accent {
     background-color: var(--jm-accent);

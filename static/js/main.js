@@ -859,8 +859,8 @@ document.addEventListener('DOMContentLoaded', () => {
           label.setAttribute('for', inputId);
           label.style.fontSize = '0.85rem';
           if (isOutVariant) {
-            label.style.color = '#adb5bd';
-            label.style.borderColor = '#dee2e6';
+            label.style.color = 'var(--jm-muted)';
+            label.style.borderColor = 'var(--jm-border)';
           }
           label.textContent = v.name;
           if (isOutVariant) {
