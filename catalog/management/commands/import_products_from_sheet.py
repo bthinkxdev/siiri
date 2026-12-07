@@ -5,7 +5,10 @@ Image lookup per product (HEIC files are converted to JPEG):
   2. else the parent image (same 8-digit base SKU, no ``-N`` suffix),
   3. else the product is created without an image.
 
-Existing SKUs are never touched, so the command is safe to re-run.
+Existing SKUs are skipped, so the command is safe to re-run. With ``--update-existing`` they
+are refreshed instead: name, description, colour and care text are replaced, and the sheet's
+collections/styles/fabrics/occasions/grades are added (nothing is unlinked). Price, stock,
+images and visibility are never changed.
 """
 
 from __future__ import annotations
@@ -111,9 +114,14 @@ class Command(BaseCommand):
         parser.add_argument("--sheet", default=str(folder / "SIIRI_PRODUCT_SHEET.xlsx"))
         parser.add_argument("--images-dir", default=str(folder))
         parser.add_argument("--dry-run", action="store_true", help="Report the plan without writing anything.")
+        parser.add_argument(
+            "--update-existing",
+            action="store_true",
+            help="Refresh descriptive details of products that already exist (never price, stock or images).",
+        )
 
     def handle(self, *args, **options) -> None:
-        dry_run = options["dry_run"]
+        dry_run, update_existing = options["dry_run"], options["update_existing"]
         rows = self._read_sheet(Path(options["sheet"]))
         images = self._index_images(Path(options["images_dir"]))
         if dry_run:
@@ -125,13 +133,17 @@ class Command(BaseCommand):
 
         self._jpeg_cache: dict[Path, bytes] = {}
         used_files: set[Path] = set()
-        stats = {"created": 0, "skipped": 0, "own": 0, "parent": 0, "none": 0}
+        stats = {"created": 0, "updated": 0, "skipped": 0, "own": 0, "parent": 0, "none": 0}
         no_image: list[str] = []
 
         for row in rows:
-            if Product.objects.filter(sku__iexact=row.sku).exists():
-                stats["skipped"] += 1
-                self.stdout.write(f"SKIP   {row.sku} — already exists")
+            existing = Product.objects.filter(sku__iexact=row.sku).first()
+            if existing is not None:
+                if update_existing:
+                    self._update_existing(existing, row, stats, dry_run=dry_run)
+                else:
+                    stats["skipped"] += 1
+                    self.stdout.write(f"SKIP   {row.sku} — already exists")
                 continue
 
             path, source = self._find_image(row.sku, images)
@@ -152,17 +164,19 @@ class Command(BaseCommand):
                 self._create_product(row, path, unique_name=name_counts[row.name.lower()] == 1)
             stats["created"] += 1
 
-        if any(r.purchase is None for r in rows):
+        if stats["created"] and any(r.purchase is None for r in rows):
             self.stdout.write(self.style.WARNING("Purchase Price is blank in the sheet for some rows; those are stored as 0."))
         unused = sorted(p.name for ps in images.values() for p in ps if p not in used_files)
         verb = "would be created" if dry_run else "created"
+        updated = f", {stats['updated']} {'would be ' if dry_run else ''}updated" if update_existing else ""
+        reason = "already up to date" if update_existing else "already exist"
         self.stdout.write(self.style.SUCCESS(
-            f"\n{stats['created']} product(s) {verb}, {stats['skipped']} skipped (already exist). "
+            f"\n{stats['created']} product(s) {verb}{updated}, {stats['skipped']} skipped ({reason}). "
             f"Images: {stats['own']} own, {stats['parent']} from parent, {stats['none']} without."
         ))
         if no_image:
             self.stdout.write(self.style.WARNING("Created without image: " + ", ".join(no_image)))
-        if unused:
+        if unused and stats["created"]:
             self.stdout.write(self.style.WARNING("Image files not used by any new product: " + "; ".join(unused)))
 
     # ---------------------------------------------------------------- reading
@@ -252,6 +266,42 @@ class Command(BaseCommand):
         return None, "none"
 
     # ---------------------------------------------------------------- writing
+
+    def _update_existing(self, product: Product, row: Row, stats: dict, *, dry_run: bool) -> None:
+        fields, facets = self._plan_update(product, row)
+        if not fields and not facets:
+            stats["skipped"] += 1
+            self.stdout.write(f"SKIP   {row.sku} — already up to date")
+            return
+        summary = [*fields] + [f"+{header.lower()}: {', '.join(names)}" for header, names in facets.items()]
+        self.stdout.write(f"UPDATE {row.sku:<12} {product.name} -> {row.name}  [{'; '.join(summary)}]")
+        stats["updated"] += 1
+        if dry_run:
+            return
+        with transaction.atomic():
+            for attr, value in fields.items():
+                setattr(product, attr, value)
+            if fields:
+                product.save(update_fields=[*fields, "updated_at"])
+            for header, names in facets.items():
+                attr, model = FACETS[header]
+                getattr(product, attr).add(*(self._get_or_create(model, n) for n in names))
+
+    def _plan_update(self, product: Product, row: Row) -> tuple[dict[str, str], dict[str, list[str]]]:
+        """What would change (read-only): field values to replace, facet names to link."""
+        wanted = {"name": row.name, "description": row.description, "color": row.color,
+                  "care_instructions": row.care}
+        fields = {attr: value for attr, value in wanted.items() if value and getattr(product, attr) != value}
+        auto_slugs = {slugify(product.name), slugify(f"{product.name} {product.sku}")}
+        if "name" in fields and product.slug in auto_slugs:  # keep hand-edited slugs, refresh generated ones
+            fields["slug"] = self._unique_slug(Product, row.name, fallback=row.sku)
+        facets: dict[str, list[str]] = {}
+        for header, (attr, _model) in FACETS.items():
+            linked = {n.lower() for n in getattr(product, attr).values_list("name", flat=True)}
+            missing = [n for n in row.facets[header] if n.lower() not in linked]
+            if missing:
+                facets[header] = missing
+        return fields, facets
 
     def _create_product(self, row: Row, image: Path | None, *, unique_name: bool) -> None:
         brand = self._get_or_create(Brand, row.brand) if row.brand else None

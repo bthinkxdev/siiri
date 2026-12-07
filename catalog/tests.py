@@ -263,9 +263,10 @@ class ImportProductsFromSheetTests(TestCase):
     """import_products_from_sheet: SKU-based image mapping with parent fallback."""
 
     HEADERS = ["SKU *", "Product Name *", "Description", "Care Instructions", "Brand", "Collections",
-               "Fabrics", "Color", "MRP *", "Selling Price *", "Purchase Price *", "Stock Quantity *"]
+               "Fabrics", "Color", "MRP *", "Selling Price *", "Purchase Price *", "Stock Quantity *",
+               "Occasions", "Styles"]
 
-    def _run(self, rows, image_names):
+    def _run(self, rows, image_names, **options):
         import tempfile
         from io import StringIO
         from pathlib import Path
@@ -288,7 +289,7 @@ class ImportProductsFromSheetTests(TestCase):
                 Image.new("RGB", (40, 50), "red").save(folder / name)
             out = StringIO()
             call_command("import_products_from_sheet", sheet=str(folder / "sheet.xlsx"),
-                         images_dir=str(folder), stdout=out)
+                         images_dir=str(folder), stdout=out, **options)
             # Read while MEDIA_ROOT still exists: every stored image must be real JPEG data.
             self.image_headers = []
             for img in ProductImage.objects.all():
@@ -322,6 +323,47 @@ class ImportProductsFromSheetTests(TestCase):
         slugs = set(Product.objects.filter(name="Bandhani Saree").values_list("slug", flat=True))
         self.assertEqual(len(slugs), 2)  # duplicate names get distinct slugs
         self.assertIn("Created without image: 22222222", out)
+
+    def _existing_bandhani(self):
+        rows = [["55555555", "Bandhani Saree", "old text", "", "Siiri", "Leher", "silk", "", 200, 100, None, 3]]
+        self._run(rows, [])
+        return Product.objects.get(sku="55555555")
+
+    def test_update_existing_refreshes_details_and_adds_links_only(self) -> None:
+        product = self._existing_bandhani()
+        rows = [["55555555", "PURPLE FLORAL BANDHANI SAREE", "<p>New text</p>", "", "Siiri", "Leher", "",
+                 "Purple", 999, 888, 5, 77, "Festive, Party Wear", "Party wear, Traditional"]]
+        out = self._run(rows, [], update_existing=True)
+
+        product.refresh_from_db()
+        self.assertEqual(product.name, "Purple Floral Bandhani Saree")
+        self.assertEqual(product.slug, "purple-floral-bandhani-saree")  # generated slug follows the name
+        self.assertEqual(product.description, "<p>New text</p>")
+        self.assertEqual(product.color, "Purple")
+        self.assertEqual(set(product.occasions.values_list("name", flat=True)), {"Festive", "Party Wear"})
+        self.assertEqual(set(product.styles.values_list("name", flat=True)), {"Party wear", "Traditional"})
+        self.assertEqual(product.fabrics.get().name, "Silk")  # blank in the sheet: existing link kept
+        self.assertEqual(product.collections.count(), 1)  # 'Leher' not duplicated
+        self.assertEqual((product.base_price, product.stock_quantity), (100, 3))  # price/stock untouched
+        self.assertIn("1 updated", out)
+
+        again = self._run(rows, [], update_existing=True)
+        self.assertIn("0 updated, 1 skipped (already up to date)", again)
+
+    def test_update_existing_dry_run_and_custom_slug(self) -> None:
+        product = self._existing_bandhani()
+        rows = [["55555555", "Purple Saree", "d", "", "Siiri", "Leher", "", "Purple", 200, 100, None, 3,
+                 "Festive", ""]]
+        out = self._run(rows, [], update_existing=True, dry_run=True)
+        product.refresh_from_db()
+        self.assertEqual((product.name, product.color), ("Bandhani Saree", ""))
+        self.assertFalse(product.occasions.exists())
+        self.assertIn("UPDATE 55555555", out)
+
+        Product.objects.filter(pk=product.pk).update(slug="my-custom-slug")
+        self._run(rows, [], update_existing=True)
+        product.refresh_from_db()
+        self.assertEqual((product.name, product.slug), ("Purple Saree", "my-custom-slug"))
 
     def test_rerun_skips_existing_skus(self) -> None:
         rows = [["33333333", "Tussar Saree", "d", "", "Siiri", "", "", "", 100, 90, 50, 1]]
