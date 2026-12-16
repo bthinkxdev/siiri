@@ -38,13 +38,13 @@
         {% endif %}
 
         {% if slide.eyebrow or slide.title or slide.subtitle or slide.cta_label and slide.cta_url %}
-        <div class="hm-hero__caption">
+        <div class="hm-hero__caption{% if not slide.eyebrow and not slide.title and not slide.subtitle %} hm-hero__caption--cta-only{% endif %}">
           <div class="hm-wrap hm-hero__caption-inner">
             {% if slide.eyebrow %}<p class="hm-hero__eyebrow">{{ slide.eyebrow }}</p>{% endif %}
             {% if slide.title %}<h2 class="hm-hero__title">{{ slide.title }}</h2>{% endif %}
             {% if slide.subtitle %}<p class="hm-hero__subtitle">{{ slide.subtitle }}</p>{% endif %}
             {% if slide.cta_label and slide.cta_url %}
-            <a href="{{ slide.cta_url }}" class="hm-btn hm-btn--solid">{{ slide.cta_label }} <span aria-hidden="true">&rarr;</span></a>
+            <a href="{{ slide.cta_url }}" class="hm-hero__cta">{{ slide.cta_label }}</a>
             {% endif %}
           </div>
         </div>

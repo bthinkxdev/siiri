@@ -6916,6 +6916,69 @@ body.jm-body .mobile-search__input:focus-visible {
   color: var(--jm-ink);
 }
 
+/* Hero call to action: spaced caps over a short rule that widens on hover. */
+body.jm-body .hm-hero__cta {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 16px;
+  font-family: var(--font-sans);
+  font-size: clamp(0.9rem, 1.1vw, 1.1rem);
+  font-weight: 400;
+  letter-spacing: 0.32em;
+  text-indent: 0.32em; /* balances the trailing letter-space so the label is truly centred */
+  text-transform: uppercase;
+  color: #fff;
+  text-decoration: none;
+  text-shadow: 0 1px 3px rgba(43, 10, 24, 0.55), 0 0 14px rgba(43, 10, 24, 0.4);
+}
+
+body.jm-body .hm-hero__cta::after {
+  content: "";
+  width: 50%;
+  height: 1px;
+  background: currentColor;
+  box-shadow: 0 1px 3px rgba(43, 10, 24, 0.55);
+  transition: width 0.3s ease;
+}
+
+body.jm-body .hm-hero__cta:hover,
+body.jm-body .hm-hero__cta:focus-visible {
+  color: #fff;
+}
+
+body.jm-body .hm-hero__cta:hover::after,
+body.jm-body .hm-hero__cta:focus-visible::after {
+  width: 100%;
+}
+
+body.jm-body .hm-hero__cta:focus-visible {
+  outline: 1px solid #fff;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.jm-body .hm-hero__cta::after {
+    transition: none;
+  }
+}
+
+/* A slide with only a button: centre it near the bottom of the banner. */
+.hm-hero__caption--cta-only {
+  align-items: flex-end;
+}
+
+.hm-hero__caption--cta-only .hm-hero__caption-inner {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding-top: 0;
+  padding-bottom: clamp(44px, 4vw, 72px);
+}
+
 .hm-hero__eyebrow {
   max-width: 13em;
   margin: 0 0 clamp(0.6rem, 1.6vw, 1.5rem);
@@ -7023,6 +7086,14 @@ body.jm-body .hm-hero__title {
   .hm-hero__caption {
     align-items: flex-end;
     padding-bottom: 46px;
+  }
+
+  .hm-hero__caption--cta-only {
+    padding-bottom: 0;
+  }
+
+  .hm-hero__caption--cta-only .hm-hero__caption-inner {
+    padding-bottom: 44px;
   }
 
   .hm-hero__eyebrow {
