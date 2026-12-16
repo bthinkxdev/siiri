@@ -88,6 +88,22 @@ def get_hero_slides() -> list[dict[str, Any]]:
     return slides
 
 
+def get_hero_share_source():
+    """
+    Return the image file that represents the hero in link previews: the first active
+    slide's photo (or poster, for a video slide), or None.
+
+    Query guarantee: exactly 1 SELECT on cms_heroslide.
+    """
+    from cms.models import HeroSlide
+
+    for slide in HeroSlide.objects.filter(is_active=True).order_by("display_order", "id"):
+        image = slide.poster if slide.video else slide.image
+        if image:
+            return image
+    return None
+
+
 def get_promo_banners(*, style: str = "tile", limit: int | None = None) -> list[dict[str, Any]]:
     """
     Return active promo banners of one style in display order.

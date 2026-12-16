@@ -8,7 +8,7 @@ from django.views.decorators.http import require_GET
 
 from catalog.selectors import get_homepage_product_rails
 from cms.selectors import get_active_homepage_sections
-from cms.services import get_section_render_context
+from cms.services import get_homepage_share_image, get_section_render_context
 from core.seo import seo_context
 from core.services import get_site_settings
 
@@ -30,6 +30,7 @@ def homepage_view(request: HttpRequest) -> HttpResponse:
         request=request,
         title=f"{get_site_settings().site_name} | Sarees",
         description=f"Shop sarees online at {get_site_settings().site_name}.",
+        image=get_homepage_share_image(),
     )
     context["section_contexts"] = section_contexts
     response = render(request, "cms/homepage.html", context)

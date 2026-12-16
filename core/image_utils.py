@@ -42,18 +42,23 @@ def register_heif() -> None:
     _heif_registered = True
 
 
-def to_jpeg_bytes(source: str | os.PathLike | BinaryIO) -> bytes:
+def to_jpeg_bytes(
+    source: str | os.PathLike | BinaryIO,
+    *,
+    max_edge: int = MAX_IMAGE_EDGE,
+    quality: int = JPEG_QUALITY,
+) -> bytes:
     """Open any supported image (path or file object) and return it as a JPEG.
 
-    The photo is shrunk to ``MAX_IMAGE_EDGE`` first and rotated per its EXIF
+    The photo is shrunk to ``max_edge`` first and rotated per its EXIF
     orientation afterwards, so the full-size decode is the only large allocation.
     """
     from PIL import Image, ImageOps
 
     register_heif()
     with Image.open(source) as img:
-        img.thumbnail((MAX_IMAGE_EDGE, MAX_IMAGE_EDGE))
+        img.thumbnail((max_edge, max_edge))
         img = ImageOps.exif_transpose(img).convert("RGB")
         buf = io.BytesIO()
-        img.save(buf, "JPEG", quality=JPEG_QUALITY, optimize=True)
+        img.save(buf, "JPEG", quality=quality, optimize=True)
     return buf.getvalue()

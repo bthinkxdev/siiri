@@ -163,16 +163,24 @@ def seo_context(
     title: str,
     description: str,
     canonical_url: str | None = None,
+    image: tuple[str, int, int] | None = None,
 ) -> dict[str, Any]:
-    """Assemble standard SEO template context for any page."""
+    """Assemble standard SEO template context for any page.
+
+    ``image`` is an optional (url, width, height) that takes priority as the OG image.
+    """
     if obj is not None:
         title = resolve_meta_title(obj=obj, fallback=title)
         description = resolve_meta_description(obj=obj, fallback=description)
 
     canonical = canonical_url or request.build_absolute_uri(request.path)
 
-    og_image = resolve_og_image_url(obj=obj, request=request) if obj is not None else ""
     og_image_width = og_image_height = None
+    if image:
+        url, og_image_width, og_image_height = image
+        og_image = request.build_absolute_uri(url)
+    else:
+        og_image = resolve_og_image_url(obj=obj, request=request) if obj is not None else ""
     if not og_image:
         og_image = resolve_default_og_image_url(request=request)
         og_image_width, og_image_height = 1200, 630

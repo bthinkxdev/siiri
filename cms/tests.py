@@ -202,6 +202,41 @@ class HomeSectionsTests(TestCase):
         self.assertNotIn("hm-hero__picture--mobile-art", body)
 
 
+@override_settings(MEDIA_ROOT=tempfile.mkdtemp())
+class HomepageShareImageTests(TestCase):
+    def setUp(self) -> None:
+        cache.clear()
+
+    def _home(self) -> str:
+        return self.client.get("/").content.decode()
+
+    def test_first_hero_banner_is_the_og_image(self) -> None:
+        import io
+
+        from PIL import Image
+
+        from cms.models import HeroSlide
+
+        buf = io.BytesIO()
+        Image.new("RGB", (2400, 940), (120, 30, 30)).save(buf, "PNG")
+        HeroSlide.objects.create(image=SimpleUploadedFile("banner.png", buf.getvalue(), content_type="image/png"))
+        body = self._home()
+        self.assertRegex(body, r'property="og:image" content="http://testserver/media/cms/hero/share/[0-9a-f]{16}\.jpg"')
+        self.assertIn('property="og:image:width" content="1200"', body)
+        self.assertIn('property="og:image:height" content="470"', body)
+        self.assertNotIn("og-default.png", body)
+
+    def test_logo_is_used_without_a_banner(self) -> None:
+        self.assertIn("og-default.png", self._home())
+
+    def test_logo_is_used_when_the_banner_file_is_missing(self) -> None:
+        from cms.models import HeroSlide
+
+        HeroSlide.objects.create(image="cms/hero/images/does-not-exist.jpg")
+        with self.assertLogs("cms.services", level="WARNING"):
+            self.assertIn("og-default.png", self._home())
+
+
 class DashboardHomeCrudTests(TestCase):
     def setUp(self) -> None:
         self.staff = User.objects.create_superuser("admin2", "b@example.com", "pw12345678")
