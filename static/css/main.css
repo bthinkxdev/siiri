@@ -9664,6 +9664,18 @@ body.jm-body .hm-head__title {
   background: #000;
 }
 
+/* phones: the video sets its own height, so portrait clips aren't pillarboxed */
+@media (max-width: 767.98px) {
+  .hm-video__frame {
+    aspect-ratio: auto;
+    max-height: none;
+  }
+
+  .hm-video__player {
+    height: auto;
+  }
+}
+
 /* category listing page: optional italic tagline under the title */
 .jm-page-tagline {
   margin: 4px 0 0;
