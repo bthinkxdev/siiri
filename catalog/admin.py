@@ -34,6 +34,7 @@ class CollectionAdmin(admin.ModelAdmin):
     search_fields = ("name", "slug")
     prepopulated_fields = {"slug": ("name",)}
     autocomplete_fields = ("parent",)
+    exclude = ("og_image",)
     ordering = ("display_order", "name")
 
 

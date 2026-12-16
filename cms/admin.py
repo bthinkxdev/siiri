@@ -55,6 +55,7 @@ class HeroSlideAdmin(admin.ModelAdmin):
         "cta_label",
         "cta_url",
         "image",
+        "mobile_image",
         "video",
         "poster",
         "display_order",

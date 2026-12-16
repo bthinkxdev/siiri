@@ -152,18 +152,10 @@
               <li><a href="{% url 'catalog:plp-collection' collection_slug=parent.slug %}">{% trans "All" %} {{ parent.name }}</a></li>
               {% for child in parent.children.all %}
               <li>
-                <a href="{% url 'catalog:plp-collection' collection_slug=child.slug %}">
-                  <img src="{% if child.og_image %}{{ child.og_image.url }}{% else %}{% static 'img/product-placeholder.svg' %}{% endif %}"
-                    alt="" class="siri-shopby__list-thumb" loading="lazy">
-                  {{ child.name }}
-                </a>
+                <a href="{% url 'catalog:plp-collection' collection_slug=child.slug %}">{{ child.name }}</a>
               </li>
               {% endfor %}
             </ul>
-          </div>
-          <div class="siri-shopby__zone siri-shopby__zone--hero">
-            <img src="{% if parent.og_image %}{{ parent.og_image.url }}{% else %}{% static 'img/product-placeholder.svg' %}{% endif %}"
-              alt="{{ parent.name }}" class="siri-shopby__hero-img" loading="lazy">
           </div>
         </div>
         {% endif %}

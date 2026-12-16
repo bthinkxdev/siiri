@@ -18,6 +18,7 @@
       </button>
     </div>
   </div>
+  {% if not search_query %}{% include "catalog/partials/collection_tabs.html" with collections=nav_collections %}{% endif %}
   <div class="row">
     <aside class="col-lg-3 mb-4 plp-filters-desktop">
       {% include "catalog/partials/plp_filters.html" %}

@@ -148,8 +148,17 @@ class HeroSlide(TimeStampedModel):
         blank=True,
         verbose_name="Photo",
         help_text=(
-            "Photo slide, landscape about 2.56:1 (recommended 2400x940; 2:1 to 2.8:1 accepted, "
-            "at least 1000px wide). Ignored when a video is uploaded. All slides should share one size."
+            "Desktop banner, any size. The banner takes the shape of the first slide's photo "
+            "(2400x940 is a good default). Ignored when a video is uploaded."
+        ),
+    )
+    mobile_image = models.ImageField(
+        upload_to="cms/hero/mobile/",
+        blank=True,
+        verbose_name="Mobile photo",
+        help_text=(
+            "Optional. Shown instead of the photo on phones, any size. "
+            "Leave empty to show a square crop of the desktop photo. Not used on video slides."
         ),
     )
     video = models.FileField(
@@ -195,6 +204,12 @@ class HeroSlide(TimeStampedModel):
         if self.image:
             return self.image.url
         return ""
+
+    @property
+    def mobile_src(self) -> str:
+        if self.video or not self.mobile_image:
+            return ""
+        return self.mobile_image.url
 
     @property
     def poster_src(self) -> str:

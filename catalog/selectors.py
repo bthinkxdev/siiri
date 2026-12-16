@@ -575,7 +575,7 @@ def get_active_collections() -> list:
 
 
 def get_homepage_collections() -> list:
-    """Active collections with "Show on homepage" on, for the homepage "Shop by collection" circles."""
+    """Active collections with "Show on homepage" on, for the homepage "Shop by collection" list."""
     return list(
         Collection.objects.filter(is_active=True, show_on_homepage=True).order_by("display_order", "name")
     )
@@ -609,7 +609,7 @@ def get_nav_collections() -> list:
     """
     Top-level (parent) active collections with their active children
     prefetched, for the primary nav — one nav item per parent, each with a
-    dropdown of its children plus a hero image.
+    dropdown of its children.
 
     Query guarantee: 2 queries; cached 5 minutes.
     """

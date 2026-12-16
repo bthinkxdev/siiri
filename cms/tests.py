@@ -64,12 +64,25 @@ class HomepageBannerTests(TestCase):
         PromoBanner.objects.create(eyebrow="only eyebrow")
         self.assertNotIn("hm-tiles__grid", self.client.get("/").content.decode())
 
-    def test_category_circles_render_when_section_active(self) -> None:
-        Collection.objects.create(name="Sarees", slug="sarees")
+    def test_collections_render_as_text_tabs_without_images(self) -> None:
+        Collection.objects.create(name="Sarees", slug="sarees", og_image="seo/collections/sarees.jpg")
         self._section(HomepageSectionType.SHOP_BY_COLLECTION, 1)
         body = self.client.get("/").content.decode()
-        self.assertIn("hm-circle", body)
+        self.assertIn("jm-coll-tabs", body)
         self.assertIn("Sarees", body)
+        self.assertNotIn("seo/collections/sarees.jpg", body)
+
+    def test_collection_page_marks_its_tab_active(self) -> None:
+        Collection.objects.create(name="Sarees", slug="sarees")
+        Collection.objects.create(name="Kurtas", slug="kurtas")
+        body = self.client.get("/shop/collection/sarees/").content.decode()
+        self.assertInHTML('<a href="/shop/collection/sarees/" class="jm-coll-tabs__link is-active">Sarees</a>', body)
+        self.assertInHTML('<a href="/shop/collection/kurtas/" class="jm-coll-tabs__link">Kurtas</a>', body)
+
+    def test_dashboard_collection_form_has_no_image_field(self) -> None:
+        self.client.force_login(User.objects.create_superuser("admin9", "z@example.com", "pw12345678"))
+        response = self.client.get(reverse("dashboard:collection-create"))
+        self.assertNotIn("og_image", response.context["form"].fields)
 
 
 class PromoBannerDashboardTests(TestCase):
@@ -165,6 +178,29 @@ class HomeSectionsTests(TestCase):
         self.assertIn('id="heroCarousel"', body)
         self.assertNotIn("data-bs-slide=", body)
 
+    def test_hero_serves_mobile_photo_to_small_screens(self) -> None:
+        from cms.models import HeroSlide
+
+        self._section(HomepageSectionType.HERO_SLIDER)
+        HeroSlide.objects.create(image="cms/hero/images/wide.jpg", mobile_image="cms/hero/mobile/square.jpg")
+        body = self._home()
+        self.assertIn(
+            '<source media="(max-width: 767.98px) and (orientation: portrait)" srcset="/media/cms/hero/mobile/square.jpg"',
+            body,
+        )
+        self.assertIn("hm-hero__picture--mobile-art", body)
+        self.assertIn('src="/media/cms/hero/images/wide.jpg"', body)
+
+    def test_hero_without_mobile_photo_has_no_mobile_source(self) -> None:
+        from cms.models import HeroSlide
+
+        self._section(HomepageSectionType.HERO_SLIDER)
+        HeroSlide.objects.create(image="cms/hero/images/wide.jpg")
+        body = self._home()
+        self.assertIn('src="/media/cms/hero/images/wide.jpg"', body)
+        self.assertNotIn("cms/hero/mobile/", body)
+        self.assertNotIn("hm-hero__picture--mobile-art", body)
+
 
 class DashboardHomeCrudTests(TestCase):
     def setUp(self) -> None:
@@ -199,29 +235,58 @@ class HeroSlideValidationTests(TestCase):
         self.staff = User.objects.create_superuser("admin3", "c@example.com", "pw12345678")
         self.client.force_login(self.staff)
 
-    def _post(self, width: int, height: int):
+    def _upload(self, width: int, height: int) -> SimpleUploadedFile:
         import io
 
         from PIL import Image
 
         buf = io.BytesIO()
         Image.new("RGB", (width, height), (120, 30, 30)).save(buf, "PNG")
-        upload = SimpleUploadedFile("h.png", buf.getvalue(), content_type="image/png")
-        return self.client.post(
-            reverse("dashboard:heroslide-create"),
-            {"title": "H", "display_order": 0, "is_active": "on", "image": upload},
-        )
+        return SimpleUploadedFile("h.png", buf.getvalue(), content_type="image/png")
 
-    def test_accepted_ratios(self) -> None:
+    def _post(self, width: int, height: int, mobile: tuple[int, int] | None = None):
+        data = {"title": "H", "display_order": 0, "is_active": "on", "image": self._upload(width, height)}
+        if mobile:
+            data["mobile_image"] = self._upload(*mobile)
+        return self.client.post(reverse("dashboard:heroslide-create"), data)
+
+    def test_square_mobile_photo_is_saved(self) -> None:
         from cms.models import HeroSlide
 
-        for size in ((2400, 940), (2000, 1000), (2240, 800)):
+        self.assertEqual(self._post(2400, 940, mobile=(1080, 1080)).status_code, 302)
+        self.assertTrue(HeroSlide.objects.get().mobile_image.name.startswith("cms/hero/mobile/"))
+
+    def test_mobile_photo_alone_is_rejected(self) -> None:
+        from cms.models import HeroSlide
+
+        response = self.client.post(
+            reverse("dashboard:heroslide-create"),
+            {"display_order": 0, "is_active": "on", "mobile_image": self._upload(1080, 1080)},
+        )
+        self.assertContains(response, "Add the desktop Photo too")
+        self.assertEqual(HeroSlide.objects.count(), 0)
+
+    def test_mobile_photo_of_any_size_is_accepted(self) -> None:
+        from cms.models import HeroSlide
+
+        sizes = ((1086, 1448), (2400, 940), (400, 400))
+        for size in sizes:
+            self.assertEqual(self._post(2400, 940, mobile=size).status_code, 302, size)
+        self.assertEqual(HeroSlide.objects.count(), len(sizes))
+
+    def test_hero_frame_takes_the_shape_of_the_first_slide(self) -> None:
+        from cms.selectors import get_hero_slides
+
+        self._post(1600, 900, mobile=(1086, 1448))
+        self._post(2400, 940, mobile=(400, 400))
+        first, second = get_hero_slides()
+        self.assertEqual((first["ratio"], first["mobile_ratio"]), ("1600 / 900", "1086 / 1448"))
+        self.assertEqual((second["ratio"], second["mobile_ratio"]), ("", ""))
+
+    def test_photo_of_any_size_is_accepted(self) -> None:
+        from cms.models import HeroSlide
+
+        for size in ((2400, 940), (1600, 1000), (800, 1200)):
             self.assertEqual(self._post(*size).status_code, 302, size)
         self.assertEqual(HeroSlide.objects.count(), 3)
 
-    def test_rejected_ratios_and_small_width(self) -> None:
-        from cms.models import HeroSlide
-
-        for size in ((1600, 1000), (3200, 900), (800, 300)):
-            self.assertEqual(self._post(*size).status_code, 200, size)
-        self.assertEqual(HeroSlide.objects.count(), 0)

@@ -1723,3 +1723,79 @@ document.addEventListener('DOMContentLoaded', () => {
     init();
   }
 })();
+
+/*
+ * Product card images: shimmer while the photo loads, then reveal it once it is
+ * both loaded and on screen. Classes are only added from here, so without JS
+ * (or with reduced motion) images simply show.
+ */
+(function () {
+  'use strict';
+
+  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    return;
+  }
+
+  var STAGGER_MS = 70;
+  var seen = new WeakSet();
+
+  function whenLoaded(img, done) {
+    if (!img || img.complete) {
+      done();
+      return;
+    }
+    img.addEventListener('load', done, { once: true });
+    img.addEventListener('error', done, { once: true });
+  }
+
+  function reveal(media, order) {
+    whenLoaded(media.querySelector('.jm-product-card__img-link img'), function () {
+      media.style.setProperty('--jm-img-delay', order * STAGGER_MS + 'ms');
+      media.classList.replace('jm-img-wait', 'jm-img-in');
+    });
+  }
+
+  var observer = new IntersectionObserver(function (entries) {
+    var order = 0;
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      observer.unobserve(entry.target);
+      reveal(entry.target, order++);
+    });
+  }, { threshold: 0.15 });
+
+  // Cards are not observed until the full-page loader is gone, or the first reveal would play behind it.
+  var loader = document.getElementById('jm-loader');
+  var ready = !loader || loader.classList.contains('is-done');
+  var queued = [];
+  if (!ready) {
+    var loaderWatch = new MutationObserver(function () {
+      if (!loader.classList.contains('is-done')) return;
+      loaderWatch.disconnect();
+      ready = true;
+      queued.splice(0).forEach(function (media) { observer.observe(media); });
+    });
+    loaderWatch.observe(loader, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  function scan(root) {
+    root.querySelectorAll('.jm-product-card__media').forEach(function (media) {
+      if (seen.has(media)) return;
+      seen.add(media);
+      media.classList.remove('jm-img-in');
+      media.classList.add('jm-img-wait');
+      if (ready) observer.observe(media);
+      else queued.push(media);
+    });
+  }
+
+  document.addEventListener('animationend', function (event) {
+    if (event.animationName !== 'jm-img-reveal') return;
+    var media = event.target.closest('.jm-product-card__media');
+    if (media) media.classList.remove('jm-img-in');
+  });
+
+  document.body.addEventListener('htmx:afterSettle', function () { scan(document); });
+  document.body.addEventListener('htmx:historyRestore', function () { scan(document); });
+  scan(document);
+})();

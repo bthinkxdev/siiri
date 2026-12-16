@@ -1,0 +1,16 @@
+{% load i18n static %}
+{% if collections %}
+<nav class="jm-coll-tabs" aria-label="{% trans 'Shop by collection' %}" data-coll-tabs>
+  <ul class="jm-coll-tabs__list" role="list">
+    <li>
+      <a href="{% url 'catalog:plp' %}" class="jm-coll-tabs__link{% if not active_collection %} is-active{% endif %}">{% trans "All" %}</a>
+    </li>
+    {% for collection in collections %}
+    <li>
+      <a href="{% url 'catalog:plp-collection' collection_slug=collection.slug %}" class="jm-coll-tabs__link{% if active_collection.slug == collection.slug or active_collection.parent_id == collection.pk %} is-active{% endif %}">{{ collection.name }}</a>
+    </li>
+    {% endfor %}
+  </ul>
+</nav>
+<script src="{% static 'js/collection-tabs.js' %}" defer></script>
+{% endif %}

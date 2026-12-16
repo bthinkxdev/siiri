@@ -37,6 +37,17 @@ def get_active_homepage_sections() -> list[dict[str, Any]]:
     return snapshot
 
 
+def _aspect_ratio(image) -> str:
+    """CSS aspect-ratio value of an uploaded image, or "" when it is empty or unreadable."""
+    if not image:
+        return ""
+    try:
+        width, height = image.width, image.height
+    except (OSError, ValueError):
+        return ""
+    return f"{width} / {height}" if width and height else ""
+
+
 def get_hero_slides() -> list[dict[str, Any]]:
     """
     Return active hero slides (uploaded photos/videos) ordered for display.
@@ -44,8 +55,9 @@ def get_hero_slides() -> list[dict[str, Any]]:
     Query guarantee: exactly 1 SELECT on cms_heroslide.
 
     Returns:
-        List of slide dicts with keys: type, src, poster, title, eyebrow, subtitle, cta_label, cta_url.
-        Slides without any media file are skipped.
+        List of slide dicts with keys: type, src, mobile_src, poster, mime, title, eyebrow, subtitle,
+        cta_label, cta_url. The first slide also has ratio and mobile_ratio ("W / H", or "" if unknown),
+        which give the hero frame its shape. Slides without any media file are skipped.
     """
     from cms.models import HeroSlide
 
@@ -54,10 +66,16 @@ def get_hero_slides() -> list[dict[str, Any]]:
         src = slide.media_src
         if not src:
             continue
+        # Only the first slide sizes the frame, so only its files are opened.
+        is_first = not slides
+        is_photo = slide.media_type == "image"
         slides.append(
             {
+                "ratio": _aspect_ratio(slide.image) if is_first and is_photo else "",
+                "mobile_ratio": _aspect_ratio(slide.mobile_image) if is_first and is_photo else "",
                 "type": slide.media_type,
                 "src": src,
+                "mobile_src": slide.mobile_src,
                 "poster": slide.poster_src,
                 "mime": _video_mime(src) if slide.media_type == "video" else "",
                 "title": slide.title,

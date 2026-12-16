@@ -3,6 +3,7 @@
   {% if section_context.slides %}
   <div id="heroCarousel"
        class="carousel slide carousel-fade hm-hero__carousel"
+       {% with first=section_context.slides.0 %}style="{% if first.ratio %}--hero-ratio: {{ first.ratio }};{% endif %}{% if first.mobile_ratio %}--hero-ratio-mobile: {{ first.mobile_ratio }};{% endif %}"{% endwith %}
        data-bs-ride="carousel"
        data-bs-interval="6500"
        data-bs-pause="hover">
@@ -18,12 +19,22 @@
           <source src="{{ slide.src }}" type="{{ slide.mime }}">
         </video>
         {% else %}
-        {% if forloop.first %}<link rel="preload" as="image" href="{{ slide.src }}" fetchpriority="high">{% endif %}
-        <img src="{{ slide.src }}"
-             class="hm-hero__media"
-             alt="{{ slide.title }}"
-             width="2400" height="940"
-             {% if forloop.first %}fetchpriority="high" loading="eager"{% else %}loading="lazy"{% endif %}>
+        {% if forloop.first %}
+        {% if slide.mobile_src %}
+        <link rel="preload" as="image" href="{{ slide.mobile_src }}" media="(max-width: 767.98px) and (orientation: portrait)" fetchpriority="high">
+        <link rel="preload" as="image" href="{{ slide.src }}" media="not all and (max-width: 767.98px) and (orientation: portrait)" fetchpriority="high">
+        {% else %}
+        <link rel="preload" as="image" href="{{ slide.src }}" fetchpriority="high">
+        {% endif %}
+        {% endif %}
+        <picture class="hm-hero__picture{% if slide.mobile_src %} hm-hero__picture--mobile-art{% endif %}">
+          {% if slide.mobile_src %}<source media="(max-width: 767.98px) and (orientation: portrait)" srcset="{{ slide.mobile_src }}">{% endif %}
+          <img src="{{ slide.src }}"
+               class="hm-hero__media"
+               alt="{{ slide.title }}"
+               width="2400" height="940"
+               {% if forloop.first %}fetchpriority="high" loading="eager"{% else %}loading="lazy"{% endif %}>
+        </picture>
         {% endif %}
 
         {% if slide.eyebrow or slide.title or slide.subtitle or slide.cta_label and slide.cta_url %}

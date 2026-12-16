@@ -217,7 +217,7 @@ class HeroVideoTests(TestCase):
     def test_video_size_limit_applies_to_hero(self) -> None:
         self.assertIn(validate_video_size, HeroSlide._meta.get_field("video").validators)
 
-    def test_poster_accepts_banner_ratio_and_rejects_square(self) -> None:
+    def test_poster_of_any_size_is_accepted(self) -> None:
         self.client.force_login(User.objects.create_superuser("admin", "a@example.com", "pw12345678"))
         with tempfile.TemporaryDirectory() as media, override_settings(MEDIA_ROOT=media):
 
@@ -233,8 +233,8 @@ class HeroVideoTests(TestCase):
                     },
                 )
 
-            self.assertEqual(post(2400, 940).status_code, 302)  # the 2.5:1 banner ratio
-            self.assertEqual(post(1200, 1200).status_code, 200)  # square poster rejected
+            self.assertEqual(post(2400, 940).status_code, 302)
+            self.assertEqual(post(1200, 1200).status_code, 302)
 
 
 class FullBleedVideoTests(TestCase):

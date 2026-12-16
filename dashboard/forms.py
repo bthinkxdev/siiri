@@ -193,7 +193,7 @@ class CollectionForm(SlugAutoMixin):
     class Meta:
         help_texts = {
             "show_on_homepage": (
-                "When on, this collection appears in the home page \"Shop by collection\" circles and the "
+                "When on, this collection appears in the home page \"Shop by collection\" list and the "
                 "collection product rows. It always stays in the Shop menu and on its own page while active."
             ),
         }
@@ -208,7 +208,6 @@ class CollectionForm(SlugAutoMixin):
             "tagline",
             "meta_title",
             "meta_description",
-            "og_image",
         ]
 
     def __init__(self, *args, **kwargs):
@@ -677,18 +676,6 @@ class PromoBannerForm(forms.ModelForm):
             "is_active",
         ]
 
-    def clean_image(self):
-        image = self.cleaned_data.get("image")
-        if image:
-            from django.core.files.images import get_image_dimensions
-
-            width, _height = get_image_dimensions(image)
-            if width and width < 600:
-                raise forms.ValidationError(
-                    f"Promo image must be at least 600px wide for good quality. Uploaded image is {width}px wide."
-                )
-        return image
-
 
 class TestimonialForm(forms.ModelForm):
     class Meta:
@@ -763,53 +750,22 @@ class HeroSlideForm(forms.ModelForm):
             "cta_label",
             "cta_url",
             "image",
+            "mobile_image",
             "video",
             "poster",
             "display_order",
             "is_active",
         ]
 
-    def clean_image(self):
-        image = self.cleaned_data.get("image")
-        if image:
-            from django.core.files.images import get_image_dimensions
-            width, height = get_image_dimensions(image)
-            
-            # Landscape banner around the 2.56:1 design ratio; older 2:1 uploads stay valid.
-            aspect_ratio = width / height
-            if not (1.95 <= aspect_ratio <= 2.85):
-                raise forms.ValidationError(
-                    f"Banner image must be landscape, between 2:1 and 2.8:1 (recommended 2400x940). "
-                    f"Uploaded image is {width}x{height}."
-                )
+    def clean(self):
+        cleaned = super().clean()
+        # The storefront skips slides without a photo or video, so this would save and never show.
+        media_missing = not cleaned.get("image") and not cleaned.get("video")
+        media_valid = "image" not in self.errors and "video" not in self.errors
+        if cleaned.get("mobile_image") and media_missing and media_valid:
+            self.add_error("mobile_image", "Add the desktop Photo too. A slide with only a mobile photo is not shown.")
+        return cleaned
 
-            # Minimum resolution for quality
-            if width < 1000:
-                raise forms.ValidationError(
-                    f"Banner image must be at least 1000px wide for good quality. Uploaded image is {width}px wide."
-                )
-
-        return image
-
-    def clean_poster(self):
-        poster = self.cleaned_data.get("poster")
-        if poster:
-            from django.core.files.images import get_image_dimensions
-
-            width, height = get_image_dimensions(poster)
-            # same landscape range as the banner photo so a video poster matches its slide
-            if not (1.95 <= width / height <= 2.85):
-                raise forms.ValidationError(
-                    f"Poster image must be a wide landscape image (about 2:1 to 2.8:1). "
-                    f"Uploaded image is {width}x{height}."
-                )
-
-            if width < 1000:
-                raise forms.ValidationError(
-                    f"Poster image must be at least 1000px wide. Uploaded image is {width}px wide."
-                )
-
-        return poster
 
 
 class BlogPostForm(SlugAutoMixin):
