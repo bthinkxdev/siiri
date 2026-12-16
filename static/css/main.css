@@ -1,45 +1,40 @@
 :root {
-  /* SIRI COUTURE — Peony magenta + Butter cream theme.
-     THIS BLOCK IS THE SINGLE SOURCE OF TRUTH FOR STOREFRONT COLOUR.
-     Never hard-code a brand colour elsewhere; use these tokens (or
-     rgba(var(--jm-accent-rgb), a) for translucent tints).
-     Contrast (WCAG): white on accent 5.9:1, accent on white 5.9:1,
-     accent-dark on white 8.0:1, ink on white 18:1, muted on white 5.7:1.
-     Butter cream is a SURFACE / highlight colour only — never use it as
-     text on white (1.26:1). */
+  /* SIRI COUTURE — Crimson magenta canvas + Butter cream theme.
+     THIS FILE'S COLOUR TOKENS ARE THE SINGLE SOURCE OF TRUTH FOR THE STOREFRONT.
+     Two scopes:
+       - paper  (values below, on :root): white surfaces — inputs, dropdowns, modals,
+         drawers, form / info cards. Dark text, magenta accent.
+       - canvas (body.jm-body, see "Canvas theme" at the end of the file): the magenta
+         page itself. White text, butter-cream accent.
+     Use var(--jm-paper) for a surface that should follow its scope, and
+     var(--jm-on-accent) for text on an accent fill. */
+  --jm-canvas: #C00245;            /* brand crimson magenta (white text 6.3:1) */
+  --jm-canvas-deep: #A3023A;       /* bands / insets on the canvas */
   --jm-white: #FFFFFF;
+  --jm-paper: #FFFFFF;
   --jm-ink: #2B0A18;
-  --jm-accent: #C2185B;            /* Peony magenta — primary */
-  --jm-accent-rgb: 194, 24, 91;
-  --jm-accent-dark: #9E1049;       /* hover / pressed / small link text */
-  --jm-accent-deep: #6B0B31;       /* footer, deepest surfaces */
-  --jm-accent-soft: #FCE7EF;       /* pale peony tint */
-  --jm-butter: #F5E6A3;            /* Butter cream — secondary surface */
-  --jm-butter-soft: #FBF3D0;
+  --jm-accent: #C00245;
+  --jm-accent-rgb: 192, 2, 69;
+  --jm-on-accent: #FFFFFF;
+  --jm-accent-dark: #97003A;
+  --jm-accent-deep: #6E002A;
+  --jm-accent-soft: #FCE4EC;
+  --jm-butter: #FEE397;
+  --jm-butter-soft: #FFF3CC;
   --jm-butter-deep: #E2BF45;       /* stars, hairlines, ornaments (non-text) */
-  --jm-cream: #FFF9F5;             /* page background */
-  --jm-surface: #FBEEF3;           /* blush surface */
+  --jm-cream: #FFF9F5;
+  --jm-surface: #FBEEF3;
   --jm-slate: #6B4A58;
   --jm-muted: #7D5E70;
   --jm-border: #EFD9E1;
   --jm-border-light: #F6E8ED;
-  /* Photo palette (sampled from the brand reference image) */
-  --jm-rose: #F0C6D6;              /* soft rose wash */
-  --jm-rose-soft: #F8DCE6;
-  --jm-hot-pink: #D72C68;          /* bright pink bloom (white text 4.7:1) */
-  --jm-magenta-bloom: #B80462;
-  --jm-crimson: #950C2D;
-  /* Gradients — surfaces only. Every stop under white text stays >= 4.5:1. */
-  --jm-grad-peony: linear-gradient(135deg, #D72C68 0%, #C2185B 52%, #A9124F 100%);
-  --jm-grad-peony-hover: linear-gradient(135deg, #C2185B 0%, #A9124F 55%, #8E1043 100%);
-  --jm-grad-peony-bar: linear-gradient(90deg, #B80462 0%, #D72C68 50%, #B80462 100%);
-  --jm-grad-peony-deep: linear-gradient(160deg, #8E1043 0%, #6B0B31 55%, #4F0824 100%);
-  --jm-grad-blush: linear-gradient(135deg, #FFF9F5 0%, #FCE7EF 55%, #FBE1EA 100%);
-  --jm-grad-rose-butter: linear-gradient(120deg, #FBE1EA 0%, #FBEFE9 50%, #FBF3D0 100%);
-  --jm-grad-butter: linear-gradient(135deg, #FBF3D0 0%, #F5E6A3 100%);
-  --jm-grad-bloom:
-    radial-gradient(900px 480px at 0% 0%, rgba(240, 198, 214, 0.6), transparent 70%),
-    radial-gradient(800px 420px at 100% 0%, rgba(215, 44, 104, 0.1), transparent 70%);
+  --jm-hot-pink: #FA0262;          /* WhatsApp button */
+  --jm-grad-peony: linear-gradient(135deg, #D0064F 0%, #C00245 52%, #A3023A 100%);
+  --jm-grad-peony-hover: linear-gradient(135deg, #B30241 0%, #97003A 55%, #7E0030 100%);
+  --jm-grad-peony-deep: linear-gradient(160deg, #8C0233 0%, #6E002A 55%, #50001F 100%);
+  --jm-grad-butter: linear-gradient(135deg, #FFF3CC 0%, #FEE397 100%);
+  --jm-grad-butter-hover: linear-gradient(135deg, #FFF9E3 0%, #FFF0BE 100%);
+  --jm-grad-rose-butter: linear-gradient(120deg, #FBE1EA 0%, #FBEFE9 50%, #FFF3CC 100%);
   --jm-success: #2F7D4F;
   --jm-danger: #B42318;
   --jm-danger-bg: #FDECEA;
@@ -67,9 +62,9 @@
   --color-ink: var(--jm-ink);
   --color-surface-muted: var(--jm-surface);
   --brand-border: var(--jm-border);
-  --floward-white: var(--jm-white);
+  --floward-white: var(--jm-paper);
   --floward-bg: var(--jm-cream);
-  --floward-surface: var(--jm-white);
+  --floward-surface: var(--jm-paper);
   --floward-text: var(--jm-ink);
   --floward-text-secondary: var(--jm-slate);
   --floward-muted: var(--jm-muted);
@@ -158,7 +153,7 @@ img {
 .btn-floward {
   background: var(--floward-primary);
   border: 1px solid var(--floward-primary);
-  color: #fff;
+  color: var(--jm-on-accent);
   font-weight: 600;
   font-size: 0.875rem;
   padding: 0.75rem 1.5rem;
@@ -171,7 +166,7 @@ img {
 .btn-floward:focus {
   background: var(--floward-primary-dark);
   border-color: var(--floward-primary-dark);
-  color: #fff;
+  color: var(--jm-on-accent);
   transform: translateY(-1px);
   box-shadow: var(--floward-shadow);
 }
@@ -193,7 +188,7 @@ img {
 
 .btn-outline-floward:hover {
   background: var(--floward-primary);
-  color: #fff;
+  color: var(--jm-on-accent);
 }
 
 .btn-ghost {
@@ -524,7 +519,7 @@ img {
   line-height: 18px;
   text-align: center;
   background: var(--floward-primary);
-  color: #fff;
+  color: var(--jm-on-accent);
   border-radius: var(--floward-radius-pill);
 }
 
@@ -750,7 +745,7 @@ img {
   border: none;
   border-radius: 50%;
   background: rgba(118, 118, 128, 0.28);
-  color: var(--floward-white);
+  color: #fff;
   flex-shrink: 0;
   padding: 0;
   cursor: pointer;
@@ -938,12 +933,12 @@ body.mobile-search-open {
 
 .product-badge--same-day {
   background: var(--floward-primary);
-  color: #fff;
+  color: var(--jm-on-accent);
 }
 
 .product-badge--new {
   background: var(--jm-accent-dark);
-  color: #fff;
+  color: var(--jm-on-accent);
 }
 
 
@@ -1238,7 +1233,7 @@ body.mobile-search-open {
   height: 32px;
   border-radius: 50%;
   border: 1px solid var(--jm-border);
-  background: var(--jm-white);
+  background: var(--jm-paper);
   color: var(--jm-ink);
   display: grid;
   place-items: center;
@@ -1274,7 +1269,7 @@ body.mobile-search-open {
   width: 84px;
   height: 84px;
   border-radius: 50%;
-  background: var(--jm-white);
+  background: var(--jm-paper);
   border: 1px solid var(--jm-border);
   color: var(--jm-accent);
   display: flex;
@@ -1996,7 +1991,7 @@ body.mobile-search-open {
 
 .gift-builder .swatch-option:has(input:checked) {
   background: var(--floward-primary);
-  color: #fff;
+  color: var(--jm-on-accent);
   border-color: var(--floward-primary);
 }
 
@@ -3042,7 +3037,7 @@ body.mobile-search-open {
 .swatch-option:has(input:checked) {
   background: var(--jm-accent) !important;
   border-color: var(--jm-accent) !important;
-  color: #fff !important;
+  color: var(--jm-on-accent) !important;
 }
 
 /* ============================================
@@ -3200,7 +3195,7 @@ body.mobile-search-open {
 }
 
 .jm-body {
-  background: var(--jm-white);
+  background: var(--jm-paper);
   color: var(--jm-ink);
 }
 
@@ -3338,7 +3333,7 @@ body.mobile-search-open {
   line-height: 18px;
   text-align: center;
   background: var(--jm-accent);
-  color: #fff;
+  color: var(--jm-on-accent);
   border-radius: 999px;
 }
 
@@ -3354,7 +3349,7 @@ body.mobile-search-open {
 .jm-product-card__wish.is-active {
   background: var(--jm-accent);
   border-color: var(--jm-accent);
-  color: #fff;
+  color: var(--jm-on-accent);
 }
 
 .jm-product-card__wish.is-active svg {
@@ -3364,7 +3359,7 @@ body.mobile-search-open {
 .jm-wish-btn.is-active {
   background: var(--jm-accent);
   border-color: var(--jm-accent);
-  color: #fff;
+  color: var(--jm-on-accent);
 }
 
 .jm-wish-btn.is-active svg {
@@ -3386,7 +3381,7 @@ body.mobile-search-open {
   padding: 0 4px;
   border-radius: 999px;
   background: var(--jm-accent);
-  color: #fff;
+  color: var(--jm-on-accent);
   font-size: 0.58rem;
   font-weight: 700;
   line-height: 16px;
@@ -3409,7 +3404,7 @@ body.mobile-search-open {
   align-items: center;
   gap: 0.5rem;
   background: var(--jm-accent);
-  color: #fff;
+  color: var(--jm-on-accent);
   border: 0;
   border-radius: var(--jm-radius);
   padding: 0.65rem 1rem;
@@ -3592,7 +3587,7 @@ body.mobile-search-open .jm-search-nudge__tip {
   padding: 0;
   border-radius: 50%;
   background: var(--jm-accent);
-  color: #fff;
+  color: var(--jm-on-accent);
   text-decoration: none;
   box-shadow: 0 8px 22px rgba(var(--jm-accent-rgb), 0.4);
   transition: transform var(--jm-transition), box-shadow var(--jm-transition);
@@ -3862,7 +3857,7 @@ body.mobile-search-open .jm-wa-float {
   border: 0;
   border-radius: var(--jm-radius);
   background: var(--jm-accent);
-  color: #fff;
+  color: var(--jm-on-accent);
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.14em;
@@ -3874,7 +3869,7 @@ body.mobile-search-open .jm-wa-float {
 .jm-rail-viewall:hover,
 .jm-rail-viewall:focus-visible {
   background: var(--jm-accent-dark);
-  color: #fff;
+  color: var(--jm-on-accent);
 }
 
 .jm-product-grid {
@@ -3982,14 +3977,14 @@ body.mobile-search-open .jm-wa-float {
 .jm-promo .btn-floward {
   background: var(--jm-accent);
   border-color: var(--jm-accent);
-  color: #fff;
+  color: var(--jm-on-accent);
   align-self: flex-start;
 }
 
 .jm-promo .btn-floward:hover {
   background: var(--jm-accent-dark);
   border-color: var(--jm-accent-dark);
-  color: #fff;
+  color: var(--jm-on-accent);
 }
 
 .jm-promo--wide .jm-promo__inner {
@@ -4113,7 +4108,7 @@ body.mobile-search-open .jm-wa-float {
 .jm-product-card__icon-btn:hover {
   background: var(--jm-accent);
   border-color: var(--jm-accent);
-  color: #fff;
+  color: var(--jm-on-accent);
 }
 
 .jm-product-card__icon-btn svg {
@@ -4232,7 +4227,7 @@ body.mobile-search-open .jm-wa-float {
   justify-content: center;
   border: 0;
   border-radius: 50%;
-  background: var(--jm-white);
+  background: var(--jm-paper);
   color: var(--jm-ink);
   box-shadow: var(--jm-shadow);
   white-space: nowrap;
@@ -4248,7 +4243,7 @@ body.mobile-search-open .jm-wa-float {
 
 .jm-product-card__atc:hover:not(:disabled) {
   background: var(--jm-accent);
-  color: #fff;
+  color: var(--jm-on-accent);
 }
 
 .jm-product-card__atc:disabled {
@@ -4260,14 +4255,14 @@ body.mobile-search-open .jm-wa-float {
 
 .jm-product-card__atc--in-cart {
   background: var(--jm-accent);
-  color: #fff;
+  color: var(--jm-on-accent);
   border: 0;
 }
 
 a.jm-product-card__atc--in-cart:hover,
 button.jm-product-card__atc--in-cart:hover {
   background: var(--jm-accent-dark) !important;
-  color: #fff !important;
+  color: var(--jm-on-accent) !important;
 }
 
 @media (hover: none) {
@@ -4370,7 +4365,7 @@ button.jm-product-card__atc--in-cart:hover {
 .jm-review-card {
   height: 100%;
   padding: 1.35rem;
-  background: var(--jm-white);
+  background: var(--jm-paper);
   border: 1px solid var(--jm-border-light);
   border-radius: var(--jm-radius-lg);
   box-shadow: var(--jm-shadow-sm);
@@ -4422,7 +4417,7 @@ button.jm-product-card__atc--in-cart:hover {
 /* ----- Newsletter ----- */
 .jm-newsletter {
   padding: calc(var(--jm-space) * 5) 0;
-  background: linear-gradient(180deg, var(--jm-white) 0%, var(--jm-accent-soft) 100%);
+  background: linear-gradient(180deg, var(--jm-paper) 0%, var(--jm-accent-soft) 100%);
 }
 
 .jm-newsletter__card {
@@ -4431,7 +4426,7 @@ button.jm-product-card__atc--in-cart:hover {
   justify-content: space-between;
   gap: 1.5rem;
   padding: 1.75rem 2rem;
-  background: var(--jm-white);
+  background: var(--jm-paper);
   border: 1px solid var(--jm-border);
   border-radius: var(--jm-radius-lg);
   box-shadow: var(--jm-shadow-sm);
@@ -4680,7 +4675,7 @@ button.jm-product-card__atc--in-cart:hover {
   text-transform: uppercase;
   letter-spacing: 0.04em;
   background: var(--jm-accent);
-  color: #fff;
+  color: var(--jm-on-accent);
   padding: 0.25rem 0.5rem;
   border-radius: 4px;
   margin-bottom: 0.75rem;
@@ -4753,7 +4748,7 @@ body.jm-body .jm-qv__actions .qty-stepper__btn {
 }
 
 .homepage-sections {
-  background: var(--jm-white);
+  background: var(--jm-paper);
 }
 
 .search-wrap--header {
@@ -5436,7 +5431,7 @@ body.jm-body .jm-qv__actions .qty-stepper__btn {
 
 .product-badge--flash {
   background: var(--jm-accent);
-  color: #fff;
+  color: var(--jm-on-accent);
 }
 
 .jm-product-card__price--sale {
@@ -5460,7 +5455,7 @@ body.jm-body .jm-qv__actions .qty-stepper__btn {
   padding: 0 4px;
   border-radius: 999px;
   background: var(--jm-accent);
-  color: #fff;
+  color: var(--jm-on-accent);
   font-size: 0.58rem;
   font-weight: 700;
   line-height: 16px;
@@ -6108,7 +6103,7 @@ h1, h2, h3, h4,
 
 body.jm-body .site-header.siri-hd,
 body.jm-body .site-header.siri-hd.sticky-top {
-  background: var(--jm-white);
+  background: var(--jm-paper);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   border-bottom: 0;
@@ -6124,7 +6119,7 @@ body.jm-body .site-header.siri-hd.jm-header--hidden {
 /* ---------- Announcement bar ---------- */
 .siri-announce {
   background: var(--jm-accent);
-  color: var(--jm-white);
+  color: var(--jm-on-accent);
 }
 
 .siri-announce__inner {
@@ -6222,7 +6217,7 @@ body.jm-body .site-header.siri-hd.jm-header--hidden {
 /* ---------- Header row ---------- */
 .siri-hd__main {
   position: relative;
-  background: var(--jm-white);
+  background: var(--jm-paper);
   border-bottom: 1px solid var(--jm-border-light);
 }
 
@@ -6342,7 +6337,7 @@ body.jm-body .site-header.siri-hd.jm-header--hidden {
   margin: 0;
   padding: 8px 0;
   list-style: none;
-  background: var(--jm-white);
+  background: var(--jm-paper);
   border: 1px solid var(--jm-border);
   box-shadow: var(--jm-shadow-lg);
   opacity: 0;
@@ -6388,7 +6383,7 @@ body.jm-body .site-header.siri-hd.jm-header--hidden {
   max-width: min(920px, calc(100vw - 32px));
   margin: 0;
   padding: 0;
-  background: var(--jm-white);
+  background: var(--jm-paper);
   border: 1px solid var(--jm-border-light);
   border-top: 2px solid var(--jm-accent);
   box-shadow: var(--jm-shadow-lg);
@@ -6688,7 +6683,7 @@ body.jm-body .site-header.siri-hd.jm-header--hidden {
   padding: 0 4px;
   border-radius: 999px;
   background: var(--jm-accent);
-  color: #fff;
+  color: var(--jm-on-accent);
   font-family: var(--font-sans);
   font-size: 9px;
   font-weight: 600;
@@ -6725,7 +6720,7 @@ body.jm-body .site-header.siri-hd.jm-header--hidden {
 
 /* ---------- Search sheet (desktop + mobile) ---------- */
 body.jm-body .mobile-search__sheet {
-  background: var(--jm-white);
+  background: var(--jm-paper);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   border: 0;
@@ -6882,14 +6877,14 @@ body.jm-body .mobile-search__input:focus-visible {
 
 .hm-btn--solid {
   background: var(--jm-accent);
-  color: #fff;
+  color: var(--jm-on-accent);
 }
 
 .hm-btn--solid:hover,
 .hm-btn--solid:focus-visible {
   background: var(--jm-accent-dark);
   border-color: var(--jm-accent-dark);
-  color: #fff;
+  color: var(--jm-on-accent);
 }
 
 .hm-btn--outline {
@@ -7068,7 +7063,7 @@ body.jm-body .hm-hero__title {
 /* ---------- Category circles ---------- */
 .hm-circles {
   padding-block: clamp(14px, 2vw, 28px) 0;
-  background: var(--jm-white);
+  background: var(--jm-paper);
 }
 
 
@@ -7280,7 +7275,7 @@ body.jm-body .hm-hero__title {
   aspect-ratio: 1.97 / 1;
   overflow: hidden;
   background: var(--jm-accent);
-  color: #fff;
+  color: var(--jm-on-accent);
   isolation: isolate;
 }
 
@@ -7546,7 +7541,7 @@ body.jm-body {
   --sp-hair: 1px solid var(--jm-border);
   --sp-label: 500 0.6875rem/1.3 var(--font-sans);
   --sp-track: 0.16em;
-  background: var(--jm-white);
+  background: var(--jm-paper);
   color: var(--jm-ink);
 }
 
@@ -7716,7 +7711,7 @@ body.jm-body .btn-dark,
 body.jm-body .btn-primary {
   background: var(--jm-accent);
   border: 1px solid var(--jm-accent);
-  color: #fff;
+  color: var(--jm-on-accent);
 }
 
 body.jm-body .btn-floward:hover,
@@ -7725,7 +7720,7 @@ body.jm-body .btn-dark:hover,
 body.jm-body .btn-primary:hover {
   background: var(--jm-accent-dark);
   border-color: var(--jm-accent-dark);
-  color: #fff;
+  color: var(--jm-on-accent);
 }
 
 body.jm-body .btn-outline-floward,
@@ -7743,7 +7738,7 @@ body.jm-body .btn-outline-secondary:hover,
 body.jm-body .btn-outline-primary:hover {
   background: var(--jm-accent);
   border-color: var(--jm-accent);
-  color: #fff;
+  color: var(--jm-on-accent);
 }
 
 body.jm-body .btn:disabled,
@@ -8018,7 +8013,7 @@ body.jm-body .btn-secondary:focus-visible {
 
 body.jm-body .toast.bg-success,
 body.jm-body .toast.bg-danger {
-  background: var(--jm-white) !important;
+  background: var(--jm-paper) !important;
   color: var(--jm-ink) !important;
   border-left: 4px solid var(--jm-success);
 }
@@ -8109,7 +8104,7 @@ body.jm-body .page-link:hover {
 body.jm-body .page-item.active .page-link {
   background: var(--jm-accent);
   border-color: var(--jm-accent);
-  color: #fff;
+  color: var(--jm-on-accent);
 }
 
 body.jm-body .page-item.disabled .page-link {
@@ -8247,7 +8242,7 @@ body.jm-body .jm-product-card__atc {
   min-height: 0;
   padding: 0;
   border-radius: 50% !important;
-  background: var(--jm-white);
+  background: var(--jm-paper);
   border: 0;
   color: var(--jm-ink);
   display: grid;
@@ -8266,7 +8261,7 @@ body.jm-body .jm-product-card__atc svg {
 
 body.jm-body .jm-product-card__atc:hover:not(:disabled) {
   background: var(--jm-accent);
-  color: #fff;
+  color: var(--jm-on-accent);
 }
 
 body.jm-body .jm-product-card__atc:disabled {
@@ -8277,7 +8272,7 @@ body.jm-body .jm-product-card__atc:disabled {
 
 body.jm-body .jm-product-card__atc--in-cart {
   background: var(--jm-accent);
-  color: #fff;
+  color: var(--jm-on-accent);
 }
 
 body.jm-body .jm-product-card__icon-btn {
@@ -8311,13 +8306,13 @@ body.jm-body .jm-product-card__media .product-badge {
 body.jm-body .product-badge--new,
 body.jm-body .product-badge--same-day,
 body.jm-body .product-badge--express {
-  background: var(--jm-white);
+  background: var(--jm-paper);
   color: var(--jm-accent);
 }
 
 body.jm-body .product-badge--flash {
   background: var(--jm-accent);
-  color: #fff;
+  color: var(--jm-on-accent);
 }
 
 /* Grid and rail */
@@ -8397,7 +8392,7 @@ body.jm-body .plp-filters .btn {
 }
 
 body.jm-body .offcanvas {
-  background: var(--jm-white);
+  background: var(--jm-paper);
 }
 
 body.jm-body .offcanvas-header {
@@ -8525,7 +8520,7 @@ body.jm-body .btn-check:checked + .btn,
 body.jm-body .variant-radio:checked + .btn {
   background: var(--jm-accent);
   border-color: var(--jm-accent);
-  color: #fff;
+  color: var(--jm-on-accent);
 }
 
 body.jm-body .btn-check:disabled + .btn {
@@ -8588,12 +8583,12 @@ body.jm-body .jm-pdp-wish__btn {
 body.jm-body .jm-pdp-wish__btn:hover,
 body.jm-body .jm-pdp-wish__btn.is-active {
   background: var(--jm-accent);
-  color: #fff;
+  color: var(--jm-on-accent);
 }
 
 body.jm-body .jm-pdp-sticky {
   border-radius: 0;
-  background: var(--jm-white);
+  background: var(--jm-paper);
   border-top: var(--sp-hair);
   box-shadow: 0 -6px 24px rgba(43, 10, 24, 0.08);
 }
@@ -8914,7 +8909,7 @@ body.jm-body .jm-pdp-docs-list__item a:hover {
 
 body.jm-body .modal-content {
   border: var(--sp-hair);
-  background: var(--jm-white);
+  background: var(--jm-paper);
 }
 
 body.jm-body .modal-title {
@@ -9010,7 +9005,7 @@ body.jm-body .offcanvas-end {
 
 body.jm-body .cart-drawer-footer {
   border-top: var(--sp-hair);
-  background: var(--jm-white);
+  background: var(--jm-paper);
 }
 
 body.jm-body .cart-drawer-footer .btn {
@@ -9090,7 +9085,7 @@ body.jm-body .search-suggestions {
   border-radius: var(--jm-radius);
   border: var(--sp-hair);
   box-shadow: var(--jm-shadow);
-  background: var(--jm-white);
+  background: var(--jm-paper);
 }
 
 /* ---------- Static / 404 ---------- */
@@ -9182,7 +9177,7 @@ body.jm-body .jm-footer__logo img {
   height: 56px;
   max-width: 180px;
   padding: 8px 12px;
-  background: var(--jm-white);
+  background: var(--jm-paper);
   border-radius: var(--jm-radius-sm);
   object-fit: contain;
 }
@@ -9370,7 +9365,7 @@ body.jm-body .page-container.jm-narrow {
   display: flex;
   justify-content: center;
   padding: clamp(8px, 1.5vw, 16px) clamp(16px, 4vw, 32px);
-  background: var(--jm-white);
+  background: var(--jm-paper);
 }
 
 .jm-about-hero__img {
@@ -9383,7 +9378,7 @@ body.jm-body .page-container.jm-narrow {
 /* ---------- Homepage: store showcase (facade photo + brand mark) ---------- */
 .hm-store {
   padding: clamp(32px, 5vw, 64px) clamp(16px, 4vw, 32px);
-  background: var(--jm-white);
+  background: var(--jm-paper);
 }
 
 .hm-store__inner {
@@ -9425,7 +9420,7 @@ body.jm-body .page-container.jm-narrow {
 
 .jm-store-card {
   padding: 1.5rem;
-  background: var(--jm-white);
+  background: var(--jm-paper);
   border: 1px solid var(--jm-border-light);
   border-radius: var(--jm-radius-lg);
   box-shadow: var(--jm-shadow-sm);
@@ -9660,7 +9655,7 @@ body.jm-body .hm-head__title {
   height: 100%;
   margin: 0;
   padding: clamp(20px, 2.4vw, 34px);
-  background: var(--jm-white);
+  background: var(--jm-paper);
   border: 1px solid var(--jm-border);
 }
 
@@ -9710,7 +9705,7 @@ body.jm-body .hm-head__title {
   place-items: center;
   font-family: var(--font-display);
   font-size: 1.4rem;
-  color: #fff;
+  color: var(--jm-on-accent);
   background: var(--jm-accent);
 }
 
@@ -9756,7 +9751,7 @@ body.jm-body .hm-head__title {
 /* ---------- Video (full-bleed) ---------- */
 .hm-video {
   padding-top: clamp(24px, 4vw, 56px);
-  background: var(--jm-white);
+  background: var(--jm-paper);
 }
 
 .hm-video__frame {
@@ -9819,7 +9814,7 @@ body.jm-body .hm-head__title {
 /* ---------- Homepage product rails (new arrivals / featured / best sellers) ---------- */
 .hm-rail {
   padding-block: clamp(20px, 3.6vw, 52px) clamp(12px, 2vw, 28px);
-  background: var(--jm-white);
+  background: var(--jm-paper);
 }
 
 .hm-rail .jm-featured__rail {
@@ -9832,7 +9827,7 @@ body.jm-body .hm-head__title {
    shares some of the same underlying classes, e.g. .jm-pdp-btn) is never affected. */
 .jm-spotlight {
   padding-block: clamp(14px, 2.2vw, 30px);
-  background: var(--jm-white);
+  background: var(--jm-paper);
 }
 
 .jm-spotlight__banner {
@@ -10125,7 +10120,7 @@ body.jm-body .jm-spotlight__media .jm-pdp-gallery__thumb {
 }
 
 .jm-spotlight__size.is-active {
-  background: var(--jm-white);
+  background: var(--jm-paper);
   color: var(--jm-accent);
   box-shadow: 0 2px 6px rgba(43, 10, 24, 0.18);
 }
@@ -10515,36 +10510,255 @@ body.jm-body .jm-spotlight__form .jm-pdp-btn {
 }
 
 /* ==========================================================================
-   Gradient layer — hot pink → peony → deep crimson for solid surfaces,
-   rose / butter washes for soft surfaces (palette sampled from the brand
-   reference photo). background-image ONLY: the flat colours above remain
-   the fallback, and disabled / hover states are handled explicitly.
-   White text sits on gradients whose lightest stop is >= 4.7:1.
+   Canvas theme
+   The page is brand magenta with white text and a butter-cream accent. Colour
+   is switched by re-declaring the tokens per scope, so components above keep
+   using var(--jm-*) and need no per-page overrides.
    ========================================================================== */
 
-/* Soft ambient wash behind the top of the page (rose left, hot-pink right) */
-body.floward-body {
-  background-image: var(--jm-grad-bloom);
-  background-repeat: no-repeat;
+/* ---- Canvas scope: the page itself ---- */
+body.jm-body {
+  --jm-paper: var(--jm-canvas);
+  --jm-ink: #FFFFFF;
+  --jm-accent: #FEE397;
+  --jm-accent-rgb: 254, 227, 151;
+  --jm-on-accent: #6E002A;
+  --jm-accent-dark: #FFF3CC;
+  --jm-accent-soft: rgba(255, 255, 255, 0.12);
+  --jm-cream: #A3023A;
+  --jm-surface: #A3023A;
+  --jm-slate: #FFE6EE;
+  --jm-muted: #FFD6E3;
+  --jm-border: rgba(255, 255, 255, 0.28);
+  --jm-border-light: rgba(255, 255, 255, 0.16);
+  --jm-success: #D7F5E1;
+  --jm-danger: #FFE0DA;
+  --jm-warning-text: #FEE397;
+  --jm-grad-peony: var(--jm-grad-butter);
+  --jm-grad-peony-hover: var(--jm-grad-butter-hover);
 }
 
-/* Solid peony surfaces */
+/* ---- Paper scope: white surfaces sitting on the canvas ---- */
+body.jm-body :where(
+  .card:not(.jm-product-card), .checkout-step, .modal-content, .offcanvas, .dropdown-menu,
+  .siri-nav__sub, .siri-shopby, .form-control, .form-select, .input-group-text,
+  .ts-wrapper, .ts-dropdown, .mobile-search__sheet, .jm-search-suggest, .search-suggestions,
+  .toast, .htmx-toast, .alert, .plp-filters,
+  .jm-spotlight, .hm-testi__card, .jm-review-card, .jm-store-card, .jm-newsletter__card,
+  .jm-order-row, .bg-white, .bg-light, .bg-warning, .btn-secondary,
+  .jm-product-card__media, .product-badge, .badge, .jm-stock-alert,
+  .jm-pdp-gallery__nav, .jm-pdp-gallery__ribbon, .jm-pdp-qty, .qty-stepper, .jm-pdp-doc,
+  .brand-rail-arrow, .jm-rail-arrow, .hm-mem__arrow, .hm-hero__caption,
+  .swatch-option, .order-preview, .wishlist-card__actions, .page-link
+) {
+  --jm-paper: #FFFFFF;
+  --jm-ink: #2B0A18;
+  --jm-accent: #C00245;
+  --jm-accent-rgb: 192, 2, 69;
+  --jm-on-accent: #FFFFFF;
+  --jm-accent-dark: #97003A;
+  --jm-accent-soft: #FCE4EC;
+  --jm-cream: #FFF9F5;
+  --jm-surface: #FBEEF3;
+  --jm-slate: #6B4A58;
+  --jm-muted: #7D5E70;
+  --jm-border: #EFD9E1;
+  --jm-border-light: #F6E8ED;
+  --jm-success: #2F7D4F;
+  --jm-danger: #B42318;
+  --jm-warning-text: #7A5B00;
+  --jm-grad-peony: linear-gradient(135deg, #D0064F 0%, #C00245 52%, #A3023A 100%);
+  --jm-grad-peony-hover: linear-gradient(135deg, #B30241 0%, #97003A 55%, #7E0030 100%);
+}
+
+/* Text colour is inherited as a computed value, so paper surfaces restate it.
+   Zero specificity: any component rule still wins. */
+:where(body.jm-body) :where(
+  .card:not(.jm-product-card), .checkout-step, .modal-content, .offcanvas, .dropdown-menu,
+  .siri-nav__sub, .siri-shopby, .ts-dropdown, .mobile-search__sheet, .jm-search-suggest,
+  .search-suggestions, .htmx-toast, .plp-filters, .jm-spotlight,
+  .hm-testi__card, .jm-review-card, .jm-store-card, .jm-newsletter__card, .jm-order-row,
+  .bg-white, .bg-light, .jm-pdp-qty, .qty-stepper, .jm-pdp-doc, .hm-hero__caption,
+  .swatch-option, .order-preview
+) {
+  color: var(--jm-ink);
+}
+
+/* Aliases and Bootstrap variables are computed where they are declared, so they
+   are re-derived in both scopes. */
+body.jm-body,
+body.jm-body :where(
+  .card:not(.jm-product-card), .checkout-step, .modal, .modal-content, .offcanvas, .dropdown-menu,
+  .siri-nav__sub, .siri-shopby, .form-control, .form-select, .input-group-text,
+  .ts-wrapper, .ts-dropdown, .mobile-search__sheet, .jm-search-suggest, .search-suggestions,
+  .toast, .htmx-toast, .alert, .plp-filters,
+  .jm-spotlight, .hm-testi__card, .jm-review-card, .jm-store-card, .jm-newsletter__card,
+  .jm-order-row, .bg-white, .bg-light, .bg-warning, .btn-secondary,
+  .jm-product-card__media, .product-badge, .badge, .jm-stock-alert,
+  .jm-pdp-gallery__nav, .jm-pdp-gallery__ribbon, .jm-pdp-qty, .qty-stepper, .jm-pdp-doc,
+  .brand-rail-arrow, .jm-rail-arrow, .hm-mem__arrow, .hm-hero__caption,
+  .swatch-option, .order-preview, .wishlist-card__actions, .page-link
+) {
+  --floward-primary: var(--jm-accent);
+  --floward-primary-dark: var(--jm-accent-dark);
+  --floward-primary-light: var(--jm-accent-soft);
+  --color-floward: var(--jm-accent);
+  --color-floward-dark: var(--jm-accent-dark);
+  --color-ink: var(--jm-ink);
+  --color-surface-muted: var(--jm-surface);
+  --brand-border: var(--jm-border);
+  --floward-white: var(--jm-paper);
+  --floward-bg: var(--jm-cream);
+  --floward-surface: var(--jm-paper);
+  --floward-text: var(--jm-ink);
+  --floward-text-secondary: var(--jm-slate);
+  --floward-muted: var(--jm-muted);
+  --floward-border: var(--jm-border);
+  --floward-border-light: var(--jm-border-light);
+  --bs-primary: var(--jm-accent);
+  --bs-primary-rgb: var(--jm-accent-rgb);
+  --bs-link-color: var(--jm-accent);
+  --bs-link-color-rgb: var(--jm-accent-rgb);
+  --bs-link-hover-color: var(--jm-accent-dark);
+  --bs-body-color: var(--jm-ink);
+  --bs-emphasis-color: var(--jm-ink);
+  --bs-heading-color: var(--jm-ink);
+  --bs-body-bg: var(--jm-paper);
+  --bs-secondary-color: var(--jm-muted);
+  --bs-secondary-bg: var(--jm-surface);
+  --bs-tertiary-bg: var(--jm-surface);
+  --bs-border-color: var(--jm-border);
+  --bs-border-color-translucent: var(--jm-border-light);
+  --bs-focus-ring-color: rgba(var(--jm-accent-rgb), 0.25);
+}
+
+body.jm-body { --bs-body-color-rgb: 255, 255, 255; --bs-dark-rgb: 255, 255, 255; }
+body.jm-body :where(.card:not(.jm-product-card), .modal-content, .offcanvas, .dropdown-menu,
+  .checkout-step, .mobile-search__sheet, .jm-search-suggest, .search-suggestions, .bg-white,
+  .bg-light, .plp-filters, .alert, .jm-order-row, .badge) {
+  --bs-body-color-rgb: 43, 10, 24;
+  --bs-dark-rgb: 43, 10, 24;
+}
+
+body.floward-body.jm-body {
+  background: var(--jm-canvas);
+  color: var(--jm-ink);
+}
+
+/* ---- Chrome: header, sub-nav, mobile tab bar ---- */
+body.jm-body .site-header.siri-hd,
+body.jm-body .site-header.siri-hd.sticky-top,
+body.jm-body .siri-hd__main,
+body.jm-body .siri-logo-card,
+body.jm-body .jm-header,
+body.jm-body .jm-categories,
+body.jm-body .mobile-bottom-nav.jm-mnav,
+body.jm-body .jm-plp-toolbar,
+body.jm-body .jm-pdp-sticky,
+body.jm-body .jm-pdp-sticky--pill,
+body.jm-body .jm-trust__item {
+  background: var(--jm-canvas);
+}
+
+body.jm-body .siri-subnav {
+  background: var(--jm-canvas-deep);
+  border-color: var(--jm-border-light);
+}
+
+body.jm-body .mobile-bottom-nav.jm-mnav {
+  border-top: 1px solid var(--jm-border-light);
+  box-shadow: none;
+}
+
+body.jm-body .mobile-bottom-nav.jm-mnav .jm-mnav__item,
+body.jm-body .mobile-bottom-nav.jm-mnav .jm-mnav__item svg {
+  color: #fff;
+}
+
+body.jm-body .mobile-bottom-nav.jm-mnav .jm-mnav__item.active,
+body.jm-body .mobile-bottom-nav.jm-mnav .jm-mnav__item.active svg,
+body.jm-body .mobile-bottom-nav.jm-mnav .jm-mnav__item.is-active,
+body.jm-body .mobile-bottom-nav.jm-mnav .jm-mnav__item.is-active svg {
+  color: var(--jm-butter);
+}
+
+.siri-announce {
+  background: var(--jm-accent-deep);
+  color: #fff;
+}
+
+/* The logo artwork is black on transparent: render it white on the canvas. */
+body.jm-body .siri-logo-card__img,
+body.jm-body .hm-store__logo,
+body.jm-body .jm-footer__logo img,
+body.jm-body .jm-loader__logo {
+  filter: brightness(0) invert(1);
+}
+
+body.jm-body .jm-footer__logo img {
+  background: transparent;
+  padding: 0;
+}
+
+/* ---- Content on the canvas ---- */
+body.jm-body .jm-product-card__price,
+body.jm-body .jm-product-card__price--sale {
+  color: #fff !important;
+}
+
+body.jm-body .jm-spotlight .jm-product-card__price,
+body.jm-body .jm-spotlight .jm-product-card__price--sale {
+  color: var(--jm-accent) !important;
+}
+
+body.jm-body .hm-service,
+body.jm-body .hm-testi,
+body.jm-body .hm-mem,
+body.jm-body .jm-newsletter {
+  background: var(--jm-canvas-deep);
+}
+
+body.jm-body .hm-hero__fallback,
+.hm-tile {
+  background-color: var(--jm-accent-deep);
+  color: #fff;
+}
+
+body.jm-body .hm-hero__fallback {
+  background: var(--jm-grad-peony-deep);
+}
+
+body.jm-body .jm-spotlight__info {
+  background: var(--jm-grad-rose-butter);
+  color: var(--jm-ink);
+}
+
+body.jm-body .hm-btn--outline:hover,
+body.jm-body .hm-btn--outline:focus-visible {
+  color: var(--jm-canvas);
+}
+
+body.jm-body .jm-search-nudge__tip {
+  background: var(--jm-butter);
+  color: var(--jm-accent-deep);
+}
+
+body.jm-body .jm-search-nudge__tip::before,
+body.jm-body .jm-search-nudge__tip::after {
+  border-bottom-color: var(--jm-butter);
+}
+
+/* ---- Buttons and selected states (butter on canvas, magenta on paper) ---- */
 body.jm-body .btn-floward:not(:disabled):not(.disabled),
 body.jm-body .btn-dark:not(:disabled):not(.disabled),
 body.jm-body .btn-primary:not(:disabled):not(.disabled),
-.hm-btn--solid,
-.jm-rail-viewall,
-.jm-mega__trigger,
-.jm-promo .btn-floward,
-.jm-wa-float,
-.hm-tile,
+body.jm-body .hm-btn--solid,
+body.jm-body .jm-rail-viewall,
+body.jm-body .jm-mega__trigger,
 body.jm-body .page-item.active .page-link,
 body.jm-body .btn-check:checked + .btn,
 body.jm-body .variant-radio:checked + .btn,
-body.jm-body .atc-variant-radio:checked + .jm-atc-variant,
-body.jm-body .product-badge--flash,
-.hm-testi__avatar--initial,
-.jm-qv__badge {
+body.jm-body .atc-variant-radio:checked + .jm-atc-variant {
   background-image: var(--jm-grad-peony);
 }
 
@@ -10552,61 +10766,69 @@ body.jm-body .btn-floward:not(:disabled):not(.disabled):hover,
 body.jm-body .btn-floward:not(:disabled):not(.disabled):focus-visible,
 body.jm-body .btn-dark:not(:disabled):not(.disabled):hover,
 body.jm-body .btn-primary:not(:disabled):not(.disabled):hover,
-.hm-btn--solid:hover,
-.hm-btn--solid:focus-visible,
-.jm-rail-viewall:hover,
-.jm-rail-viewall:focus-visible,
-.jm-mega__trigger:hover,
-.jm-promo .btn-floward:hover {
+body.jm-body .hm-btn--solid:hover,
+body.jm-body .hm-btn--solid:focus-visible,
+body.jm-body .jm-rail-viewall:hover,
+body.jm-body .jm-rail-viewall:focus-visible,
+body.jm-body .jm-mega__trigger:hover {
   background-image: var(--jm-grad-peony-hover);
 }
 
-/* Announcement bar */
-.siri-announce {
-  background-image: var(--jm-grad-peony-bar);
+body.jm-body .atc-variant-radio:checked + .jm-atc-variant,
+body.jm-body .atc-variant-radio:checked + .jm-atc-variant * {
+  color: var(--jm-on-accent);
 }
 
-/* Small "new / express" tags keep white-on-accent text, but gain the gradient */
-body.jm-body .product-badge--new,
-body.jm-body .product-badge--same-day,
-body.jm-body .product-badge--express {
-  background-image: var(--jm-grad-butter);
+/* Count badges stay butter wherever they appear */
+body.jm-body .siri-action .badge-count,
+body.jm-body .siri-action .jm-wish-badge,
+body.jm-body .jm-action .badge-count,
+body.jm-body .jm-action .jm-wish-badge,
+body.jm-body .jm-mnav__badge,
+body.jm-body .jm-mnav__badge-wrap .jm-wish-badge {
+  background: var(--jm-butter);
+  color: var(--jm-accent-deep);
 }
 
-/* Butter chips */
-body.jm-body .product-badge:not(.product-badge--new):not(.product-badge--same-day):not(.product-badge--express):not(.product-badge--flash),
-body.jm-body .btn-light,
-body.jm-body .btn-secondary,
-body.jm-body .bg-warning,
-.hm-wide,
-.hm-wide__panel {
-  background-image: var(--jm-grad-butter);
+body.jm-body .product-badge,
+body.jm-body .jm-product-card__media .product-badge {
+  background: var(--jm-butter);
+  color: var(--jm-ink);
 }
 
-/* Soft washes */
-.hm-hero__fallback {
-  background: var(--jm-grad-rose-butter);
+body.jm-body .product-badge--flash {
+  background: var(--jm-grad-peony);
+  color: #fff;
 }
 
-.jm-newsletter {
-  background: var(--jm-grad-blush);
+body.jm-body .jm-wa-float {
+  background: var(--jm-hot-pink);
+  color: #fff;
+  border: 2px solid #fff;
+  box-shadow: 0 8px 22px rgba(80, 0, 31, 0.35);
 }
 
-.hm-mem {
-  background: var(--jm-grad-blush);
+body.jm-body .jm-loader__veil {
+  background: rgba(192, 2, 69, 0.94);
 }
 
-.hm-service {
-  background-image: linear-gradient(90deg, var(--jm-cream) 0%, var(--jm-butter-soft) 50%, var(--jm-cream) 100%);
+/* Spotlight: only the banner card is paper; the section around it is canvas */
+body.jm-body .jm-spotlight {
+  background: var(--jm-canvas);
 }
 
-.jm-spotlight__info {
-  background: var(--jm-grad-rose-butter);
+/* Category tiles: light ground so transparent product cut-outs read */
+body.jm-body .hm-circle__photo,
+body.jm-body .hm-circles--pair .hm-circle {
+  background: #FFF9F5;
 }
 
-.jm-loader__veil {
-  background:
-    radial-gradient(60% 50% at 15% 15%, rgba(240, 198, 214, 0.7), transparent 70%),
-    radial-gradient(60% 50% at 90% 85%, rgba(245, 230, 163, 0.6), transparent 70%),
-    rgba(255, 249, 245, 0.82);
+body.jm-body .hm-circles--pair .hm-circle {
+  color: #2B0A18;
+}
+
+/* Card headers paint their own background: keep them inside the card radius */
+body.jm-body .card > .card-header:first-child {
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
 }
