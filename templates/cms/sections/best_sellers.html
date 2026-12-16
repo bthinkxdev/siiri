@@ -1,3 +1,2 @@
 {% load i18n %}
-{% url 'catalog:plp' as plp_url %}
-{% include "cms/sections/_product_rail_section.html" with title=section_context.title|default:site_settings.bestseller_label view_all=plp_url|add:"?bestseller=1" products=section_context.products badge="bestseller" %}
+{% include "cms/sections/_product_rail_section.html" with title=section_context.title|default:site_settings.bestseller_label products=section_context.products badge="bestseller" %}

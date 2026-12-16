@@ -28,7 +28,7 @@
   --jm-muted: #7D5E70;
   --jm-border: #EFD9E1;
   --jm-border-light: #F6E8ED;
-  --jm-hot-pink: #FA0262;          /* WhatsApp button */
+  --jm-whatsapp: #25D366;
   --jm-grad-peony: linear-gradient(135deg, #D0064F 0%, #C00245 52%, #A3023A 100%);
   --jm-grad-peony-hover: linear-gradient(135deg, #B30241 0%, #97003A 55%, #7E0030 100%);
   --jm-grad-peony-deep: linear-gradient(160deg, #8C0233 0%, #6E002A 55%, #50001F 100%);
@@ -3586,10 +3586,10 @@ body.mobile-search-open .jm-search-nudge__tip {
   height: 52px;
   padding: 0;
   border-radius: 50%;
-  background: var(--jm-accent);
-  color: var(--jm-on-accent);
+  background: var(--jm-whatsapp);
+  color: #fff;
   text-decoration: none;
-  box-shadow: 0 8px 22px rgba(var(--jm-accent-rgb), 0.4);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
   transition: transform var(--jm-transition), box-shadow var(--jm-transition);
 }
 
@@ -3597,7 +3597,7 @@ body.mobile-search-open .jm-search-nudge__tip {
 .jm-wa-float:focus-visible {
   color: #fff;
   transform: scale(1.06);
-  box-shadow: 0 10px 26px rgba(var(--jm-accent-rgb), 0.5);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
 }
 
 .jm-wa-float svg {
@@ -3610,7 +3610,7 @@ body.mobile-search-open .jm-search-nudge__tip {
   position: absolute;
   inset: -5px;
   border-radius: 50%;
-  border: 2px solid rgba(var(--jm-accent-rgb), 0.5);
+  border: 2px solid rgba(37, 211, 102, 0.6);
   animation: jm-wa-pulse 2s ease-out infinite;
   pointer-events: none;
 }
@@ -3847,29 +3847,6 @@ body.mobile-search-open .jm-wa-float {
 .jm-rail-dot.is-active {
   width: 22px;
   background: var(--jm-accent);
-}
-
-.jm-rail-viewall {
-  display: block;
-  width: max-content;
-  margin: 1.25rem auto 0;
-  padding: 0.8rem 2.2rem;
-  border: 0;
-  border-radius: var(--jm-radius);
-  background: var(--jm-accent);
-  color: var(--jm-on-accent);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  text-align: center;
-  transition: background var(--jm-transition);
-}
-
-.jm-rail-viewall:hover,
-.jm-rail-viewall:focus-visible {
-  background: var(--jm-accent-dark);
-  color: var(--jm-on-accent);
 }
 
 .jm-product-grid {
@@ -9481,7 +9458,7 @@ body.jm-body .hm-head__title {
   gap: clamp(12px, 2.4vw, 32px);
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(1.15rem, 2vw, 1.75rem);
+  font-size: clamp(0.95rem, 1.35vw, 1.2rem);
   font-weight: 500;
   letter-spacing: 0.12em;
   line-height: 1.2;
@@ -9508,13 +9485,11 @@ body.jm-body .hm-head__title {
 
 
 @media (max-width: 767.98px) {
-  /* Single row, left title / right "View all" — matches every other
-     compact app-style section header instead of the desktop's centered,
-     hairline-flanked treatment (which wraps awkwardly at narrow widths). */
+  /* Left-aligned compact heading; the desktop's centered, hairline-flanked
+     treatment wraps awkwardly at narrow widths. */
   .hm-head {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 1fr;
     align-items: center;
-    column-gap: 10px;
   }
 
   .hm-head__heading {
@@ -9530,7 +9505,7 @@ body.jm-body .hm-head__title {
 
   body.jm-body .hm-head__title {
     gap: 0;
-    font-size: 1.05rem;
+    font-size: 0.88rem;
     letter-spacing: 0.04em;
     max-width: 100%;
     white-space: nowrap;
@@ -9697,37 +9672,6 @@ body.jm-body .hm-head__title {
   font-style: italic;
   color: var(--jm-slate);
   text-align: center;
-}
-
-/* ---------- "View all" link in the shared section heading ---------- */
-.hm-head__all {
-  grid-column: 3;
-  justify-self: end;
-  padding-block: 12px;
-  font-family: var(--font-sans);
-  font-size: clamp(0.62rem, 1.05vw, 0.76rem);
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--jm-ink);
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.hm-head__all:hover,
-.hm-head__all:focus-visible {
-  color: var(--jm-accent);
-}
-
-@media (max-width: 767.98px) {
-  .hm-head__all {
-    grid-column: 2;
-    grid-row: 1;
-    justify-self: end;
-    flex-shrink: 0;
-    padding-block: 0;
-    font-size: 0.68rem;
-  }
 }
 
 /* ---------- Homepage product rails (new arrivals / featured / best sellers) ---------- */
@@ -10672,7 +10616,6 @@ body.jm-body .btn-floward:not(:disabled):not(.disabled),
 body.jm-body .btn-dark:not(:disabled):not(.disabled),
 body.jm-body .btn-primary:not(:disabled):not(.disabled),
 body.jm-body .hm-btn--solid,
-body.jm-body .jm-rail-viewall,
 body.jm-body .jm-mega__trigger,
 body.jm-body .page-item.active .page-link,
 body.jm-body .btn-check:checked + .btn,
@@ -10687,8 +10630,6 @@ body.jm-body .btn-dark:not(:disabled):not(.disabled):hover,
 body.jm-body .btn-primary:not(:disabled):not(.disabled):hover,
 body.jm-body .hm-btn--solid:hover,
 body.jm-body .hm-btn--solid:focus-visible,
-body.jm-body .jm-rail-viewall:hover,
-body.jm-body .jm-rail-viewall:focus-visible,
 body.jm-body .jm-mega__trigger:hover {
   background-image: var(--jm-grad-peony-hover);
 }
@@ -10721,7 +10662,7 @@ body.jm-body .product-badge--flash {
 }
 
 body.jm-body .jm-wa-float {
-  background: var(--jm-hot-pink);
+  background: var(--jm-whatsapp);
   color: #fff;
   border: 2px solid #fff;
   box-shadow: 0 8px 22px rgba(80, 0, 31, 0.35);

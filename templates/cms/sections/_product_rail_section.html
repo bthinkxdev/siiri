@@ -1,5 +1,4 @@
-{# Homepage product rail. Params: title, view_all (URL), products, badge. Renders nothing without products. #}
-{% load i18n %}
+{# Homepage product rail. Params: title, products, badge. Renders nothing without products. #}
 {% if products %}
 <section class="hm-rail jm-rail-section" aria-label="{{ title }}">
   <div class="hm-wrap">
@@ -12,9 +11,6 @@
       </div>
       {% endfor %}
     </div>
-    {% if view_all %}
-    <a href="{{ view_all }}" class="jm-rail-viewall">{% trans "View All" %}</a>
-    {% endif %}
   </div>
 </section>
 {% endif %}
