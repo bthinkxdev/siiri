@@ -9114,10 +9114,19 @@ body.jm-body .jm-footer__social {
 }
 
 body.jm-body .jm-footer__social a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   font: var(--sp-label);
   letter-spacing: 0.18em;
   text-transform: uppercase;
   padding-left: 0;
+}
+
+body.jm-body .jm-footer__social svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
 }
 
 body.jm-body .jm-footer__contact p,
