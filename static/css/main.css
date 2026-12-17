@@ -1263,11 +1263,11 @@ body.mobile-search-open {
 
 .jm-pdp-gallery__ribbon {
   position: absolute;
-  top: 16px;
-  right: 16px;
+  top: 12px;
+  right: 12px;
   z-index: 2;
-  width: 84px;
-  height: 84px;
+  width: 58px;
+  height: 58px;
   border-radius: 50%;
   background: var(--jm-paper);
   border: 1px solid var(--jm-border);
@@ -1277,11 +1277,11 @@ body.mobile-search-open {
   justify-content: center;
   text-align: center;
   font-family: var(--font-sans);
-  font-size: 0.68rem;
+  font-size: 0.5rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  line-height: 1.35;
+  line-height: 1.3;
   box-shadow: var(--jm-shadow-sm);
 }
 
@@ -5104,13 +5104,6 @@ body.jm-body .jm-qv__actions .qty-stepper__btn {
     height: 15px;
   }
 
-  .product-badge {
-    top: 6px;
-    left: 6px;
-    font-size: 0.55rem;
-    padding: 0.15rem 0.35rem;
-  }
-
   /* ----- PLP ----- */
   .jm-plp-toolbar,
   .plp-toolbar {
@@ -8190,12 +8183,12 @@ body.jm-body .product-badge,
 body.jm-body .jm-product-card__media .product-badge {
   border-radius: var(--jm-radius-sm);
   font: var(--sp-label);
-  font-size: 0.625rem;
-  letter-spacing: 0.06em;
+  font-size: 0.5rem;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   background: var(--jm-butter);
   color: var(--jm-ink);
-  padding: 0.3rem 0.6rem;
+  padding: 0.16rem 0.38rem;
   box-shadow: none;
 }
 

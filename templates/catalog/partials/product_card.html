@@ -43,7 +43,7 @@
       <span class="product-badge product-badge--same-day">{{ site_settings.featured_label }}</span>
       {% elif force_badge == 'bestseller' %}
       <span class="product-badge product-badge--express">{{ site_settings.bestseller_label }}</span>
-      {% elif force_badge == 'new' %}
+      {% elif force_badge == 'new' or product.is_new_arrival %}
       <span class="product-badge product-badge--new">{{ site_settings.new_arrival_label }}</span>
       {% endif %}
     </div>
