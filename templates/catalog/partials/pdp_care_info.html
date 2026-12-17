@@ -1,0 +1,17 @@
+{% load i18n %}
+{# Shown on every PDP. A product's own care_instructions replaces the standard Care text. #}
+<section class="jm-pdp-section mt-4 mt-lg-5 pt-4 border-top">
+  <h2 class="section-title h5 mb-3">{% trans "Care & Shipping" %}</h2>
+  <div class="jm-pdp-richtext jm-pdp-info">
+    <h3>{% trans "Care" %}</h3>
+    {% if product.care_instructions %}{{ product.care_instructions|safe }}{% else %}
+    <p>{% trans "Dry clean only. Store folded in a cotton or muslin cloth, away from moisture, to protect the embroidery." %}</p>
+    {% endif %}
+    <h3>{% trans "Note" %}</h3>
+    <p>{% trans "Slight variations may exist in the color of your product due to photographic lighting or your device settings. As the embroidery is hand stitched, slight variations in the motifs are natural and add to its charm." %}</p>
+    <h3>{% trans "Shipping" %} <span aria-hidden="true">🚚</span></h3>
+    <p>{% trans "We ship across India and worldwide." %}
+      {% if site_settings.whatsapp_number %}{% trans "Message us on" %} <a href="https://wa.me/{{ site_settings.whatsapp_number|cut:'+'|cut:' '|cut:'-' }}" target="_blank" rel="noopener">WhatsApp</a> {% trans "for delivery timelines." %}{% else %}{% trans "Message us on WhatsApp for delivery timelines." %}{% endif %}
+    </p>
+  </div>
+</section>

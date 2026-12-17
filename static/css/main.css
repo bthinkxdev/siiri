@@ -8618,6 +8618,22 @@ body.jm-body .jm-pdp-richtext p {
   margin: 0 0 0.85rem;
 }
 
+/* Care / Note / Shipping: a readable centred column under the section heading */
+body.jm-body .jm-pdp-info {
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+body.jm-body .jm-pdp-info h3:not(:first-child) {
+  margin-top: 1.5rem;
+}
+
+body.jm-body .jm-pdp-info a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 body.jm-body .jm-pdp-richtext p:last-child {
   margin-bottom: 0;
 }

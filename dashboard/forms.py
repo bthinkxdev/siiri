@@ -147,6 +147,7 @@ class ProductForm(PendingUploadMixin, SlugAutoMixin):
             field.label_from_instance = (
                 lambda obj: obj.name if obj.is_active else f"{obj.name} (inactive)"
             )
+        self.fields["care_instructions"].help_text = "Leave blank to show the standard care instructions."
         for field_name in ("description", "care_instructions"):
             self.fields[field_name].widget.attrs["class"] = "tinymce-editor"
             self.fields[field_name].widget.attrs["style"] = "visibility: hidden; height: 260px;"

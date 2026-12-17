@@ -235,6 +235,27 @@ class PdpVariantSkuTests(TestCase):
         self.assertIn('<span id="pdp-sku-value">M</span>', html)
 
 
+class PdpCareInfoTests(TestCase):
+    def pdp(self, care_instructions):
+        Product.objects.create(
+            name="Care Saree", slug="care-saree", sku="CARE", base_price="349.00",
+            mrp="349.00", purchase_price="100.00", stock_quantity=10, care_instructions=care_instructions,
+        )
+        return self.client.get(reverse("catalog:pdp", kwargs={"slug": "care-saree"}))
+
+    def test_standard_care_note_and_shipping_without_product_text(self):
+        response = self.pdp("")
+        self.assertContains(response, "Store folded in a cotton or muslin cloth")
+        self.assertContains(response, "Slight variations may exist in the color")
+        self.assertContains(response, "We ship across India and worldwide")
+
+    def test_product_text_replaces_only_the_care_text(self):
+        response = self.pdp("<p>Hand wash separately.</p>")
+        self.assertContains(response, "Hand wash separately.")
+        self.assertNotContains(response, "Store folded in a cotton or muslin cloth")
+        self.assertContains(response, "Slight variations may exist in the color")
+
+
 class OutOfStockSortsLastTests(TestCase):
     """An out-of-stock product must sink to the end of every listing
     (PLP, homepage rails, collection pages, related products) rather than

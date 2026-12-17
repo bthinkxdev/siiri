@@ -285,12 +285,7 @@
   </section>
   {% endif %}
 
-  {% if product.care_instructions %}
-  <section class="jm-pdp-section mt-4 mt-lg-5 pt-4 border-top">
-    <h2 class="section-title h5 mb-3">{% trans "Care Instructions" %}</h2>
-    <div class="jm-pdp-richtext">{{ product.care_instructions|safe }}</div>
-  </section>
-  {% endif %}
+  {% include "catalog/partials/pdp_care_info.html" %}
 
   {% if product.videos.all %}
   <section class="jm-pdp-section mt-4 mt-lg-5 pt-4 border-top">
