@@ -8117,15 +8117,15 @@ body.jm-body .jm-product-card__was * {
   color: var(--jm-muted) !important;
 }
 
-/* Same treatment as the PDP's .jm-pdp-buybox__discount, sized for a card */
+/* Light pill, matching the badges over the card image */
 body.jm-body .jm-product-card__off {
   align-self: center;
   font: var(--sp-label);
   font-size: 0.625rem;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: var(--jm-success);
-  background: rgba(47, 125, 79, 0.1);
+  color: var(--jm-accent-deep);
+  background: #fff;
   padding: 0.16rem 0.38rem;
   border-radius: var(--jm-radius-sm);
 }
@@ -10679,8 +10679,8 @@ body.jm-body .jm-mnav__badge-wrap .jm-wish-badge {
 
 body.jm-body .product-badge,
 body.jm-body .jm-product-card__media .product-badge {
-  background: var(--jm-butter);
-  color: var(--jm-ink);
+  background: #fff;
+  color: var(--jm-accent-deep);
 }
 
 body.jm-body .product-badge--flash {
