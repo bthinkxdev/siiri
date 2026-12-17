@@ -8117,6 +8117,19 @@ body.jm-body .jm-product-card__was * {
   color: var(--jm-muted) !important;
 }
 
+/* Same treatment as the PDP's .jm-pdp-buybox__discount, sized for a card */
+body.jm-body .jm-product-card__off {
+  align-self: center;
+  font: var(--sp-label);
+  font-size: 0.625rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--jm-success);
+  background: rgba(47, 125, 79, 0.1);
+  padding: 0.16rem 0.38rem;
+  border-radius: var(--jm-radius-sm);
+}
+
 /* Add-to-cart: circular icon button overlaid bottom-right of the image */
 body.jm-body .jm-product-card__cart {
   position: absolute;

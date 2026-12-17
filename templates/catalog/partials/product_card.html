@@ -114,6 +114,9 @@
       <p class="jm-product-card__was mb-0">
         <span class="text-decoration-line-through text-muted">{% money_label eff_mrp display_currency %}</span>
       </p>
+      {% with off=product.effective_discount_percent %}{% if off %}
+      <span class="jm-product-card__off">{{ off }}% {% trans "OFF" %}</span>
+      {% endif %}{% endwith %}
       {% endif %}
       {% endif %}
     </div>

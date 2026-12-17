@@ -3,15 +3,35 @@
 from __future__ import annotations
 
 import json
+from decimal import Decimal
 
 from django.db.models import ProtectedError
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 
 from accounts.services import register_customer_email
 from catalog.models import Product, ProductImage, ProductVariant
 from core.models import Currency
 from orders.models import Order, OrderItem, OrderStatus
+
+
+class ProductDiscountPercentTests(SimpleTestCase):
+    def percent(self, price, mrp, variants=()):
+        product = Product(base_price=price, mrp=mrp)
+        product.variant_list = list(variants)
+        return product.effective_discount_percent
+
+    def test_rounds_down_like_the_pdp(self):
+        self.assertEqual(self.percent(Decimal("3740"), Decimal("4240")), 11)
+
+    def test_zero_without_a_higher_mrp(self):
+        self.assertEqual(self.percent(Decimal("500"), None), 0)
+        self.assertEqual(self.percent(Decimal("500"), Decimal("500")), 0)
+        self.assertEqual(self.percent(Decimal("500"), Decimal("400")), 0)
+
+    def test_uses_the_display_variant_prices(self):
+        variant = ProductVariant(base_price=Decimal("750"), mrp=Decimal("1000"), stock_quantity=1)
+        self.assertEqual(self.percent(Decimal("500"), Decimal("500"), [variant]), 25)
 
 
 class ProductDisplayVariantTests(TestCase):

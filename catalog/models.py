@@ -10,6 +10,13 @@ from django.db import models
 from core.models import TimeStampedModel
 
 
+def mrp_discount_percent(price, mrp) -> int:
+    """Whole-number percentage that price is below MRP, or 0 when there is no discount."""
+    if price is None or not mrp or mrp <= price:
+        return 0
+    return int((mrp - price) / mrp * 100)
+
+
 class Collection(TimeStampedModel):
     """Merchandising collection — a product may belong to several (Shopify-style)."""
 
@@ -434,6 +441,10 @@ class Product(TimeStampedModel):
         return v.mrp if (v and v.mrp is not None and v.mrp > 0) else self.mrp
 
     @property
+    def effective_discount_percent(self) -> int:
+        return mrp_discount_percent(self.effective_base_price, self.effective_mrp)
+
+    @property
     def quick_view_variants_json(self):
         variants = self.variant_list if hasattr(self, "variant_list") else list(self.variants.all())
         if not variants:
@@ -442,9 +453,7 @@ class Product(TimeStampedModel):
         for v in variants:
             eff_price = v.base_price if (v.base_price is not None and v.base_price > 0) else self.effective_base_price
             eff_mrp = v.mrp if (v.mrp is not None and v.mrp > 0) else self.effective_mrp
-            discount = 0
-            if eff_mrp and eff_mrp > eff_price:
-                discount = int(((eff_mrp - eff_price) / eff_mrp) * 100)
+            discount = mrp_discount_percent(eff_price, eff_mrp)
             data.append({
                 "id": str(v.pk),
                 "name": v.name,
